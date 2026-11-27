@@ -1,146 +1,231 @@
-/* checklist/checklist.component.css */
 :host {
-  --verde: #22c55e;
-  --verde-oscuro: #16a34a;
-  --gris-fondo: #e5e7eb;
-  --texto: #1f2937;
-  --texto-suave: #6b7280;
-  --borde: #e5e7eb;
+  --navy: #14213d;
+  --crema: #f2e6d3;
+  --papel: #fbf6ec;
+  --arena: #e3d6c0;
+  --arena-2: #efe3cc;
+  --linea: #c9b993;
+  --dorado: #b08d3c;
+  --dorado-2: #d4b567;
+  --texto: #14213d;
+  --texto-suave: #5b5140;
+  --verde: #2f7d4f;
+  --rojo: #8f2a1f;
+  --rojo-fondo: #f6dcd6;
+  --sello: #b03a2e;
+  --amarillo: #6b5114;
+  --amarillo-fondo: #f3e3b8;
+
+  --display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --cuerpo: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Courier New', monospace;
 
   display: block;
-  padding: 24px 16px;
+  padding: 40px 32px 64px;
+  background: var(--crema);
+  color: var(--texto);
+  font-family: var(--cuerpo);
+  min-height: 100%;
 }
 
 .checklist {
-  max-width: 560px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 24px;
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  color: var(--texto);
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  align-items: flex-start;
+}
+
+.tarjeta {
+  background: var(--papel);
+  border: 2px solid var(--navy);
+  box-shadow: 4px 4px 0 var(--navy);
+}
+
+.lateral {
+  flex: 1 1 300px;
+  min-width: 0;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: sticky;
+  top: 24px;
+}
+
+.principal {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
 .titulo {
-  margin: 0 0 20px;
-  font-size: 1.5rem;
+  margin: 0;
+  font: 900 clamp(32px, 3.4vw, 44px)/1 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  overflow-wrap: anywhere;
 }
 
 .subtitulo {
-  margin: 28px 0 10px;
-  font-size: 1rem;
-  color: var(--texto-suave);
+  font: 600 12px var(--mono);
+  letter-spacing: 1.5px;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  color: var(--texto-suave);
 }
 
-/* ---------- Barra de progreso ---------- */
-.progreso-info {
+.progreso { display: flex; align-items: center; gap: 20px; }
+
+.anillo {
+  --p: 0;
+  width: 120px;
+  height: 120px;
+  flex: none;
+  border-radius: 50%;
+  background: conic-gradient(var(--dorado) calc(var(--p) * 1%), var(--arena) 0);
   display: flex;
-  justify-content: space-between;
-  margin-bottom: 8px;
-  font-size: 0.95rem;
+  align-items: center;
+  justify-content: center;
+}
+.anillo span {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: var(--papel);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 900 32px var(--display);
 }
 
-.progreso-info strong {
-  color: var(--verde-oscuro);
-}
+.conteos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.conteos b { font-family: var(--mono); }
+.rojo { color: var(--rojo); }
 
 .barra {
-  height: 14px;
-  background: var(--gris-fondo);
-  border-radius: 999px;
+  position: relative;
+  height: 10px;
+  background: var(--arena);
   overflow: hidden;
 }
-
 .barra-relleno {
   height: 100%;
-  background: linear-gradient(90deg, var(--verde), var(--verde-oscuro));
-  border-radius: 999px;
+  background: var(--dorado);
   transition: width 0.5s ease;
 }
 
-/* ---------- Lista ---------- */
-.lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.etapas {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px dashed var(--linea);
+  padding-top: 16px;
 }
+.etapas .subtitulo { margin-bottom: 6px; }
+.etapas a {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  color: var(--texto);
+  text-decoration: none;
+  font-size: 15px;
+}
+.etapas a:hover { color: #7a5f22; }
+.etapas b { font-family: var(--mono); }
+.etapas b.completa { color: var(--verde); }
+
+.agregar-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 2px dashed var(--linea);
+  padding-top: 16px;
+}
+.agregar { display: flex; flex-direction: column; gap: 10px; }
+.agregar select,
+.agregar input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 2px solid var(--navy);
+  background: #fff;
+  font: 400 15px var(--cuerpo);
+  color: var(--texto);
+  box-sizing: border-box;
+}
+.agregar select:focus,
+.agregar input:focus { outline: 3px solid var(--dorado-2); outline-offset: 0; }
+
+.btn-agregar {
+  min-height: 46px;
+  padding: 0 18px;
+  border: 2px solid var(--navy);
+  background: var(--navy);
+  color: var(--crema);
+  font: 600 15px var(--cuerpo);
+  cursor: pointer;
+}
+.btn-agregar:hover:not(:disabled) { background: #1f3157; }
+.btn-agregar:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.grupo { scroll-margin-top: 24px; }
+.grupo-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 20px 20px 12px;
+}
+.grupo-cabecera h2 {
+  margin: 0;
+  font: 800 26px var(--display);
+  text-transform: uppercase;
+}
+
+.lista { list-style: none; margin: 0; padding: 0; }
 
 .item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  margin-bottom: 8px;
-  border: 1px solid var(--borde);
-  border-radius: 10px;
-  transition: background 0.2s, border-color 0.2s;
+  gap: 8px;
+  padding: 8px 12px 8px 20px;
+  min-height: 64px;
+  border-top: 1px solid var(--arena);
+  transition: background 0.2s;
 }
-
-.item:hover {
-  background: #f9fafb;
-}
-
-.item.completado {
-  border-color: #bbf7d0;
-  background: #f0fdf4;
-}
-
-.item.completado .item-texto {
-  text-decoration: line-through;
-  color: var(--texto-suave);
-}
+.item:hover { background: var(--arena-2); }
+.item.falta { box-shadow: inset 4px 0 0 var(--dorado); }
+.item.vencido { box-shadow: inset 4px 0 0 var(--sello); background: #fbefec; }
+.item.completado .item-texto { color: var(--texto-suave); }
 
 .item-label {
   display: flex;
   align-items: center;
-  gap: 12px;
-  cursor: pointer;
+  gap: 14px;
   flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  cursor: pointer;
 }
+.item-texto { font-size: 16px; font-weight: 500; }
 
-.fecha {
-  font-size: 0.8rem;
-  color: var(--texto-suave);
-  white-space: nowrap;
-}
-
-.vacio,
-.estado {
-  padding: 12px;
-  text-align: center;
-  color: var(--texto-suave);
-}
-
-.error {
-  color: #dc2626;
-}
-
-/* ---------- Checkbox personalizado ---------- */
-/* Ocultamos el checkbox nativo (pero sigue funcionando y es accesible) */
 .item-label input[type='checkbox'] {
   position: absolute;
   opacity: 0;
   width: 0;
   height: 0;
 }
-
-/* La caja que se ve */
 .caja {
   position: relative;
   flex-shrink: 0;
   width: 24px;
   height: 24px;
-  border: 2px solid #9ca3af;
-  border-radius: 6px;
+  border: 2px solid var(--navy);
   background: #fff;
-  transition: background 0.2s, border-color 0.2s;
+  transition: background 0.2s;
 }
-
-/* El tilde, dibujado con bordes */
 .caja::after {
   content: '';
   position: absolute;
@@ -148,122 +233,135 @@
   top: 2px;
   width: 6px;
   height: 12px;
-  border: solid #fff;
+  border: solid var(--dorado-2);
   border-width: 0 3px 3px 0;
   transform: rotate(45deg) scale(0);
   transition: transform 0.15s ease;
 }
+input[type='checkbox']:checked + .caja { background: var(--navy); }
+input[type='checkbox']:checked + .caja::after { transform: rotate(45deg) scale(1); }
+input[type='checkbox']:focus-visible + .caja { outline: 3px solid var(--dorado); outline-offset: 2px; }
+.item-label:hover .caja { border-color: var(--dorado); }
 
-/* Estado tildado */
-input[type='checkbox']:checked + .caja {
-  background: var(--verde);
-  border-color: var(--verde);
-}
+.item-acciones { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
-input[type='checkbox']:checked + .caja::after {
-  transform: rotate(45deg) scale(1);
+.sello-ok {
+  border: 2px solid var(--verde);
+  color: var(--verde);
+  font: 800 13px var(--display);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  transform: rotate(-4deg);
+  animation: sellar 0.3s ease-out;
 }
+@keyframes sellar { from { transform: rotate(-4deg) scale(1.6); opacity: 0; } }
 
-/* Foco con teclado */
-input[type='checkbox']:focus-visible + .caja {
-  outline: 3px solid rgba(34, 197, 94, 0.4);
-  outline-offset: 2px;
+.chip {
+  border: 0;
+  cursor: pointer;
+  font: 600 12px var(--mono);
+  padding: 6px 10px;
+  background: var(--arena);
+  color: var(--navy);
+  white-space: nowrap;
 }
-
-.item-label:hover .caja {
-  border-color: var(--verde);
-}
-
-/* ---------- Acciones de cada item (fecha y quitar) ---------- */
-.item-acciones {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
+.chip.pronto { background: var(--amarillo-fondo); color: var(--amarillo); }
+.chip.vencido { background: var(--rojo-fondo); color: var(--rojo); }
+.chip.pendiente { cursor: default; background: transparent; border: 1px dashed var(--dorado); color: #7a5f22; }
 
 .fecha input[type='date'] {
-  margin-left: 4px;
-  padding: 3px 6px;
-  border: 1px solid var(--borde);
-  border-radius: 6px;
-  font: inherit;
-  font-size: 0.8rem;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 2px solid var(--navy);
+  background: #fff;
+  font: 400 14px var(--cuerpo);
   color: var(--texto);
 }
 
 .btn-mini {
-  padding: 4px 9px;
-  border: 1px solid var(--borde);
-  border-radius: 6px;
-  background: #fff;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 2px solid var(--navy);
+  background: transparent;
+  color: var(--navy);
+  font: 600 13px var(--cuerpo);
+  cursor: pointer;
+}
+.btn-mini:hover { background: var(--navy); color: var(--crema); }
+.btn-mini.peligro { border-color: var(--sello); color: var(--rojo); }
+.btn-mini.peligro:hover { background: var(--sello); color: #fff; }
+.btn-mini.icono {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-color: transparent;
   color: var(--texto-suave);
-  cursor: pointer;
-  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
+.btn-mini.icono:hover { background: var(--arena); color: var(--navy); }
 
-.btn-mini:hover {
-  border-color: #9ca3af;
-  color: var(--texto);
-}
+.estado { padding: 40px 12px; text-align: center; color: var(--texto-suave); }
 
-.btn-mini.peligro {
-  border-color: #fca5a5;
-  color: #dc2626;
-}
-
-/* ---------- Agregar documento ---------- */
-.agregar {
+.estado-card {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 48px 24px;
+  text-align: center;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  background: var(--papel);
+  border: 2px solid var(--navy);
+  box-shadow: 4px 4px 0 var(--navy);
+}
+.estado-card svg { color: var(--dorado); }
+.estado-card h2 { margin: 0; font: 800 26px var(--display); text-transform: uppercase; }
+.estado-card p { margin: 0; color: var(--texto-suave); }
+
+.error {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 4px solid var(--sello);
+  background: var(--rojo-fondo);
+  color: var(--rojo);
+  font-size: 14px;
 }
 
-.agregar select {
-  flex: 1;
-  min-width: 180px;
+.vacio { padding: 20px; text-align: center; color: var(--texto-suave); }
+
+.listo { padding: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.listo p { margin: 0; font-size: 17px; font-weight: 600; }
+.sello {
+  border: 3px solid var(--sello);
+  color: var(--sello);
+  padding: 4px 12px;
+  font: 800 18px var(--display);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
 }
 
-.agregar select,
-.agregar input {
-  padding: 8px 10px;
-  border: 1px solid var(--borde);
-  border-radius: 8px;
-  font: inherit;
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
-.btn-agregar {
-  padding: 8px 16px;
-  border: none;
-  border-radius: 8px;
-  background: var(--verde);
-  color: #fff;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.btn-agregar:disabled {
-  background: #9ca3af;
-  cursor: not-allowed;
-}
-
-/* ---------- Celebración al llegar al 100% ---------- */
-.checklist.celebrando {
-  animation: pop 0.6s ease;
-}
+.checklist.celebrando .lateral { animation: pop 0.6s ease; }
 @keyframes pop {
   0%   { transform: scale(1); }
   40%  { transform: scale(1.03); }
   100% { transform: scale(1); }
 }
 
-/* Resplandor + brillo que recorre la barra */
-.barra {
-  position: relative;
-}
-.checklist.celebrando .barra {
-  animation: resplandor 1.2s ease-in-out 2;
-}
+.checklist.celebrando .barra { animation: resplandor 1.2s ease-in-out 2; }
 .checklist.celebrando .barra::after {
   content: '';
   position: absolute;
@@ -272,33 +370,30 @@ input[type='checkbox']:focus-visible + .caja {
   transform: translateX(-100%);
   animation: brillo 1.4s ease 0.3s 2;
 }
-@keyframes resplandor {
-  50% { box-shadow: 0 0 18px 4px rgba(34, 197, 94, 0.6); }
-}
-@keyframes brillo {
-  to { transform: translateX(100%); }
-}
+@keyframes resplandor { 50% { box-shadow: 0 0 18px 4px rgba(176, 141, 60, 0.6); } }
+@keyframes brillo { to { transform: translateX(100%); } }
 
-/* Confeti */
 .confetti {
-  position: absolute;
+  position: fixed;
   inset: 0;
   pointer-events: none;
+  overflow: hidden;
+  z-index: 40;
 }
 .confetti span {
   position: absolute;
   top: -20px;
-  left: calc(var(--i) * 4%);
+  left: calc(var(--i) * 0.5%);
   width: 8px;
   height: 14px;
-  background: var(--verde);
+  background: var(--dorado);
   opacity: 0;
   --dx: 40px;
   animation: caer 2.6s ease-out forwards;
-  animation-delay: calc(var(--i) * 0.05s);
+  animation-delay: calc(var(--i) * 0.01s);
 }
-.confetti span:nth-child(3n)   { background: #c9a227; }
-.confetti span:nth-child(3n+1) { background: #14213d; }
+.confetti span:nth-child(3n)   { background: var(--sello); }
+.confetti span:nth-child(3n+1) { background: var(--navy); }
 .confetti span:nth-child(even) {
   --dx: -40px;
   width: 10px;
@@ -307,12 +402,22 @@ input[type='checkbox']:focus-visible + .caja {
 }
 @keyframes caer {
   0%   { opacity: 1; transform: translate(0, 0) rotate(0); }
-  100% { opacity: 0; transform: translate(var(--dx), 700px) rotate(720deg); }
+  100% { opacity: 0; transform: translate(var(--dx), 100vh) rotate(720deg); }
+}
+
+@media (max-width: 900px) {
+  .lateral { position: static; }
+}
+@media (max-width: 720px) {
+  :host { padding: 24px 16px 48px; }
+  .titulo { font-size: 36px; }
+  .item { flex-wrap: wrap; padding-left: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .checklist.celebrando,
+  .checklist.celebrando .lateral,
   .checklist.celebrando .barra,
   .checklist.celebrando .barra::after,
-  .confetti span { animation: none; }
+  .confetti span,
+  .sello-ok { animation: none; }
 }
