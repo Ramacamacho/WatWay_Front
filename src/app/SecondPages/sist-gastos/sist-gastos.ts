@@ -110,18 +110,25 @@ export class SistGastos implements OnInit {
 
   cargarPresupuesto(): void {
     this.presupuestoService.obtener().subscribe({
-      next: (p) => this.presupuestoGuardado.set(p),
+      next: (p) => {
+        // Si la respuesta no tiene la forma esperada, se quedan los valores de base
+        if (p && typeof p === 'object' && p.limites && typeof p.limites === 'object') {
+          this.presupuestoGuardado.set(p);
+        } else {
+          this.errorPresupuesto.set('No se pudo cargar tu presupuesto: se muestran los valores de base.');
+        }
+      },
       // Si falla, quedan los valores de base
       error: () => this.errorPresupuesto.set('No se pudo cargar tu presupuesto: se muestran los valores de base.'),
     });
   }
 
   editarPresupuesto(): void {
-    const p = this.presupuestoGuardado();
+    const limites = this.presupuestoGuardado()?.limites ?? LIMITES_BASE;
     this.borrador = Object.fromEntries(
-      CATEGORIAS_PRESUPUESTO.map((c) => [c, String(p.limites[c] ?? 0)])
+      CATEGORIAS_PRESUPUESTO.map((c) => [c, String(limites[c] ?? 0)])
     );
-    this.borradorMeta = String(p.metaAhorro);
+    this.borradorMeta = String(this.metaAhorro());
     this.errorPresupuesto.set('');
     this.editandoPresupuesto.set(true);
   }
@@ -243,6 +250,7 @@ export class SistGastos implements OnInit {
   // ---------- Formulario (modal) ----------
 
   nuevo(): void {
+    this.erroresFormulario.set([]);
     this.limpiarFormulario();
     // Por comodidad, la fecha arranca en hoy
     this.formulario.controls.date.setValue(this.hoyISO());
@@ -252,19 +260,48 @@ export class SistGastos implements OnInit {
   }
 
   cerrarModal(): void {
+    this.erroresFormulario.set([]);
     this.modalAbierto.set(false);
     this.limpiarFormulario();
   }
 
   // CREATE o UPDATE, según si estamos editando
+  // Errores del formulario, uno por campo, con el nombre del campo
+  erroresFormulario = signal<string[]>([]);
+
+  private calcularErrores(): string[] {
+    const c = this.formulario.controls;
+    const errores: string[] = [];
+    if (!c.description.value.trim()) errores.push('Escribí una descripción (por ejemplo, "Supermercado").');
+    const monto = c.cost.value;
+    if (monto === null || (monto as unknown) === '') errores.push('Poné el monto.');
+    else if (Number(monto) <= 0) errores.push('El monto tiene que ser mayor a 0.');
+    else if (Number(monto) > 10000000) errores.push('El monto es demasiado alto.');
+    else if (!/^\d+(\.\d{1,2})?$/.test(String(monto))) errores.push('El monto puede tener hasta 2 decimales.');
+    if (!c.date.value) errores.push('Elegí la fecha.');
+    if (!c.category.value) errores.push('Elegí una categoría.');
+    return errores;
+  }
+
+  // Un campo se marca en rojo si ya se intentó guardar y tiene error
+  campoConError(campo: 'description' | 'cost' | 'date'): boolean {
+    const v = this.formulario.controls[campo].value;
+    if (!this.formulario.touched) return false;
+    if (campo === 'description') return !String(v ?? '').trim();
+    if (campo === 'cost') return v === null || Number(v) <= 0;
+    return !v;
+  }
+
   registrar(): void {
-    if (this.formulario.invalid) {
+    const errores = this.calcularErrores();
+    this.erroresFormulario.set(errores);
+    if (errores.length > 0) {
       this.formulario.markAllAsTouched();
       return;
     }
 
     const datos = this.formulario.getRawValue();
-    const movimiento: Movimiento = { ...datos, cost: Number(datos.cost) };
+    const movimiento: Movimiento = { ...datos, description: datos.description.trim(), cost: Number(datos.cost) };
     const id = this.editandoId();
     const peticion = id === null
       ? this.movimientoService.registrar(movimiento)
@@ -308,6 +345,7 @@ export class SistGastos implements OnInit {
     });
     this.mensaje.set('');
     this.error.set('');
+    this.erroresFormulario.set([]);
     this.modalAbierto.set(true);
   }
 
@@ -417,7 +455,7 @@ export class SistGastos implements OnInit {
     return `${this.porcentajeGastado()}% de lo que ganaste`;
   });
 
-  metaAhorro = computed(() => Number(this.presupuestoGuardado().metaAhorro));
+  metaAhorro = computed(() => Number(this.presupuestoGuardado()?.metaAhorro ?? META_BASE) || 0);
   // Lo ahorrado en el mes (si gastaste más de lo que ganaste, 0) y la barra hacia la meta
   ahorrado = computed(() => Math.max(0, this.balance()));
   barraMeta = computed(() => Math.min(100, this.porcentajeMeta()));
@@ -449,7 +487,7 @@ export class SistGastos implements OnInit {
   // ---------- Presupuesto: gastado vs. límite de cada categoría ----------
 
   presupuesto = computed(() => {
-    const limites = this.presupuestoGuardado().limites;
+    const limites = this.presupuestoGuardado()?.limites ?? LIMITES_BASE;
     return CATEGORIAS_PRESUPUESTO.map((categoria) => {
       const limite = Number(limites[categoria] ?? 0);
       const gastado = this.sumar(

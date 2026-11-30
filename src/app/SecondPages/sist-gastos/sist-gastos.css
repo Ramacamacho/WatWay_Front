@@ -370,6 +370,7 @@
 .tipo button + button { border-left: none; }
 .tipo button.activo { background: var(--navy); color: var(--paper); }
 
+.modal .campo-input.invalido { border-color: var(--red); background: #fff6f4; }
 .modal-botones { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
 
 @media (max-width: 820px) {
