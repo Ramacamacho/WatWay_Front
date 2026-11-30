@@ -55,7 +55,7 @@ export class SistGastos implements OnInit {
 
   formulario = this.fb.nonNullable.group({
     type: ['GASTO' as TipoMovimiento, Validators.required],
-    description: ['', Validators.required],
+    description: [''],
     cost: [null as number | null, [Validators.required, Validators.min(0.01), Validators.max(10000000)]],
     date: ['', Validators.required],
     category: ['OTROS', Validators.required],
@@ -272,7 +272,6 @@ export class SistGastos implements OnInit {
   private calcularErrores(): string[] {
     const c = this.formulario.controls;
     const errores: string[] = [];
-    if (!c.description.value.trim()) errores.push('Escribí una descripción (por ejemplo, "Supermercado").');
     const monto = c.cost.value;
     if (monto === null || (monto as unknown) === '') errores.push('Poné el monto.');
     else if (Number(monto) <= 0) errores.push('El monto tiene que ser mayor a 0.');
@@ -284,10 +283,9 @@ export class SistGastos implements OnInit {
   }
 
   // Un campo se marca en rojo si ya se intentó guardar y tiene error
-  campoConError(campo: 'description' | 'cost' | 'date'): boolean {
+  campoConError(campo: 'cost' | 'date'): boolean {
     const v = this.formulario.controls[campo].value;
     if (!this.formulario.touched) return false;
-    if (campo === 'description') return !String(v ?? '').trim();
     if (campo === 'cost') return v === null || Number(v) <= 0;
     return !v;
   }
@@ -301,7 +299,7 @@ export class SistGastos implements OnInit {
     }
 
     const datos = this.formulario.getRawValue();
-    const movimiento: Movimiento = { ...datos, description: datos.description.trim(), cost: Number(datos.cost) };
+    const movimiento: Movimiento = { ...datos, description: (datos.description ?? '').trim(), cost: Number(datos.cost) };
     const id = this.editandoId();
     const peticion = id === null
       ? this.movimientoService.registrar(movimiento)
@@ -338,7 +336,7 @@ export class SistGastos implements OnInit {
     this.tipo.set(m.type);
     this.formulario.setValue({
       type: m.type,
-      description: m.description,
+      description: m.description ?? '',
       cost: m.cost,
       date: m.date,
       category: m.category,

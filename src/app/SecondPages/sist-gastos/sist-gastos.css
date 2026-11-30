@@ -377,3 +377,5 @@
   .resumen { grid-template-columns: 1fr; }
   .cuerpo { grid-template-columns: 1fr; }
 }
+
+.modal .opcional { font-weight: 400; opacity: .6; text-transform: none; letter-spacing: 0; }
