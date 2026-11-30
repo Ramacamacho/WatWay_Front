@@ -1,7 +1,6 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, HostListener, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { DecimalPipe } from '@angular/common';
 import { Movimiento, TipoMovimiento } from '../../Models/movimiento';
 import { MovimientoService } from '../../Servicios/movimiento-service';
 import { CotizacionService } from '../../Servicios/cotizacion-service';
@@ -30,7 +29,7 @@ const MESES = [
 ];
 
 @Component({
-  imports: [ReactiveFormsModule, DecimalPipe],
+  imports: [ReactiveFormsModule],
   selector: 'app-sist-gastos',
   styleUrl: './sist-gastos.css',
   templateUrl: './sist-gastos.html',
@@ -102,12 +101,16 @@ export class SistGastos implements OnInit {
   cargarCotizacion(): void {
     this.cargandoCotizacion.set(true);
     this.errorCotizacion.set('');
-    this.cotizacionService.obtener(this.tipoDolar()).subscribe({
+    const pedido = this.tipoDolar();
+    this.cotizacionService.obtener(pedido).subscribe({
       next: (c) => {
+        // Si mientras viajaba la respuesta el usuario eligió otro dólar, se descarta
+        if (pedido !== this.tipoDolar()) return;
         this.cotizacion.set(c);
         this.cargandoCotizacion.set(false);
       },
       error: () => {
+        if (pedido !== this.tipoDolar()) return;
         this.cotizacion.set(null);
         this.cargandoCotizacion.set(false);
         this.errorCotizacion.set('No se pudo obtener la cotización. Probá de nuevo más tarde.');
@@ -191,6 +194,11 @@ export class SistGastos implements OnInit {
     this.mensaje.set('');
     peticion.subscribe({
       next: () => {
+        // Si la fecha es de otro mes, vamos a ese mes para que se vea lo que se guardó
+        const [anio, mes] = movimiento.date.split('-').map(Number);
+        this.anio.set(anio);
+        this.mes.set(mes - 1);
+        this.filtro.set('TODOS');
         this.guardando.set(false);
         this.mensaje.set(id === null ? 'Movimiento registrado' : 'Movimiento actualizado');
         this.modalAbierto.set(false);
@@ -242,6 +250,21 @@ export class SistGastos implements OnInit {
       },
       error: () => this.error.set('No se pudo eliminar el movimiento'),
     });
+  }
+
+  // Esc cierra el modal; click afuera cierra el menú "⋯"
+  @HostListener('document:keydown.escape')
+  alEscape(): void {
+    if (this.modalAbierto()) this.cerrarModal();
+    this.menuId.set(null);
+  }
+
+  @HostListener('document:click', ['$event'])
+  clickAfuera(evento: MouseEvent): void {
+    if (!(evento.target as HTMLElement).closest('.menu-wrap')) {
+      this.menuId.set(null);
+      this.confirmandoId.set(null);
+    }
   }
 
   alternarMenu(id: number | undefined): void {
@@ -306,6 +329,12 @@ export class SistGastos implements OnInit {
   porcentajeGastado = computed(() =>
     this.ingresos() > 0 ? Math.round((this.gastos() / this.ingresos()) * 100) : 0
   );
+  textoGastos = computed(() => {
+    if (this.gastos() === 0) return 'Todavía no gastaste nada';
+    if (this.ingresos() === 0) return 'Sin ingresos este mes';
+    if (this.gastos() > this.ingresos()) return 'Gastaste más de lo que ganaste';
+    return `${this.porcentajeGastado()}% de lo que ganaste`;
+  });
 
   readonly metaAhorro = META_AHORRO_EJEMPLO;
   porcentajeMeta = computed(() =>

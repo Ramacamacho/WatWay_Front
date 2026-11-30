@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, HostListener, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChecklistService } from '../../Servicios/checklist-service';
 import { ChecklistResumen } from '../../Models/checklist-resumen';
@@ -106,7 +106,11 @@ export class ChecklistForm implements OnInit, OnDestroy {
   // Etapas con sus items. Primero las que tienen pendientes, al final las completas.
   etapas = computed(() => {
     const items = this.todos();
-    const lista = ETAPAS.map((e, orden) => {
+    // Si el back agrega un documento nuevo que no está en ninguna etapa, va a "Otros"
+    const conocidos = new Set(ETAPAS.flatMap((e) => e.documentos));
+    const otros = items.filter((i) => !conocidos.has(i.documento)).map((i) => i.documento);
+    const etapas = otros.length ? [...ETAPAS, { nombre: 'Otros', documentos: otros }] : ETAPAS;
+    const lista = etapas.map((e, orden) => {
       const delaEtapa = e.documentos
         .map((d) => items.find((i) => i.documento === d))
         .filter((i): i is ChecklistItem => !!i);
@@ -196,6 +200,15 @@ export class ChecklistForm implements OnInit, OnDestroy {
       next: () => this.cargarResumen(),
       error: () => this.error.set('No se pudo actualizar el documento'),
     });
+  }
+
+  // Click afuera de un menú "⋯" -> se cierra
+  @HostListener('document:click', ['$event'])
+  clickAfuera(evento: MouseEvent) {
+    if (!(evento.target as HTMLElement).closest('.menu-wrap')) {
+      this.menuId.set(null);
+      this.confirmandoId.set(null);
+    }
   }
 
   alternarAyuda(id: number) {

@@ -262,6 +262,10 @@
 .acciones { opacity: 0; transition: opacity 0.15s; }
 .fila:hover .acciones,
 .acciones:focus-within { opacity: 1; }
+/* En celulares no hay "pasar el mouse": los "⋯" se ven siempre */
+@media (hover: none) {
+  .acciones { opacity: 1; }
+}
 
 .estado {
   padding: 14px 16px;

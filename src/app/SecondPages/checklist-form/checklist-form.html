@@ -89,7 +89,7 @@
                 <label class="check">
                   <input type="checkbox" [checked]="item.completado" (change)="toggle(item)" />
                   <span class="caja" aria-hidden="true"></span>
-                  <span class="nombre">{{ labels[item.documento] }}</span>
+                  <span class="nombre">{{ labels[item.documento] ?? item.documento }}</span>
                 </label>
 
                 @if (etiqueta(item); as et) {
@@ -126,7 +126,7 @@
 
               @if (ayudaId() === item.id) {
                 <div class="ayuda">
-                  <strong>Cómo conseguirlo:</strong> {{ ayuda[item.documento] }}
+                  <strong>Cómo conseguirlo:</strong> {{ ayuda[item.documento] ?? 'Consultá con tu agencia o sponsor.' }}
                 </div>
               }
             }

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -275,6 +275,16 @@ export class Chat implements OnInit, OnDestroy {
   }
 
   // ---------- Menús ----------
+  // Click afuera de un menú -> se cierran todos
+  @HostListener('document:click', ['$event'])
+  clickAfuera(evento: MouseEvent) {
+    if (!(evento.target as HTMLElement).closest('.menu-wrap')) {
+      this.menuMensajeId.set(null);
+      this.menuCabecera.set(false);
+      this.borrandoId.set(null);
+    }
+  }
+
   alternarMenuMensaje(id: number) {
     this.menuMensajeId.update((actual) => (actual === id ? null : id));
     this.borrandoId.set(null);

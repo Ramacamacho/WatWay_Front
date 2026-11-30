@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, HostListener, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Auth } from '../../Servicios/auth';
 import { PerfilService } from '../../Servicios/perfil-service';
@@ -55,10 +55,17 @@ export class Header {
     this.menuAbierto.set(false);
   }
 
+  // Click afuera del menú de la cuenta -> se cierra
+  @HostListener('document:click', ['$event'])
+  clickAfuera(evento: MouseEvent) {
+    if (!(evento.target as HTMLElement).closest('.usuario')) this.cerrarMenu();
+  }
+
   // En la landing, los links llevan a cada sección de la página
   irASeccion(id: string) {
     this.router.navigate(['/'], { fragment: id }).then(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      // Si veníamos de otra página, esperamos a que la landing termine de dibujarse
+      setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }));
     });
   }
 

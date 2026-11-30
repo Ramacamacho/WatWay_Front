@@ -49,7 +49,7 @@
     <div class="tarjeta">
       <span class="etiqueta">Gastos</span>
       <strong class="monto rojo">{{ plata(gastos()) }}</strong>
-      <small>{{ porcentajeGastado() }}% de lo que ganaste</small>
+      <small>{{ textoGastos() }}</small>
     </div>
   </div>
 
@@ -139,7 +139,7 @@
           <div class="categoria">
             <div class="categoria-fila">
               <span>{{ p.texto }}</span>
-              <span class="mono">${{ p.gastado | number:'1.0-0' }} / ${{ p.limite }}</span>
+              <span class="mono">{{ plata(p.gastado) }} / {{ plata(p.limite) }}</span>
             </div>
             <div class="barra" [class.pasada]="p.exceso > 0">
               <span [style.width.%]="p.porcentaje"></span>
