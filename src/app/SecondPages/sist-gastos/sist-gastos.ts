@@ -418,6 +418,9 @@ export class SistGastos implements OnInit {
   });
 
   metaAhorro = computed(() => Number(this.presupuestoGuardado().metaAhorro));
+  // Lo ahorrado en el mes (si gastaste más de lo que ganaste, 0) y la barra hacia la meta
+  ahorrado = computed(() => Math.max(0, this.balance()));
+  barraMeta = computed(() => Math.min(100, this.porcentajeMeta()));
   porcentajeMeta = computed(() =>
     this.metaAhorro() > 0 ? Math.max(0, Math.round((this.balance() / this.metaAhorro()) * 100)) : 0
   );

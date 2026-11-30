@@ -243,6 +243,12 @@
 }
 .link-editar:hover { color: var(--gold); }
 .presupuesto .rojo { color: var(--red); }
+/* La meta va separada de las categorías, igual en la vista y en el formulario */
+.presupuesto .meta {
+  border-top: 2px dashed var(--beige);
+  padding-top: 10px;
+}
+.barra.barra--meta span { background: var(--green); }
 
 .form-presupuesto { display: flex; flex-direction: column; gap: 10px; }
 .form-presupuesto label {

@@ -155,7 +155,7 @@
                 </span>
               </label>
             }
-            <label>
+            <label class="meta">
               <span>Meta de ahorro</span>
               <span class="input-monto">US$
                 <input type="text" inputmode="decimal" name="meta" [(ngModel)]="borradorMeta" maxlength="11" />
@@ -196,6 +196,23 @@
               }
             </div>
           }
+          <!-- Meta de ahorro: lo mismo que se edita en el formulario -->
+          <div class="categoria meta">
+            <div class="categoria-fila">
+              <span>Meta de ahorro</span>
+              @if (metaAhorro() > 0) {
+                <span class="mono">{{ plata(ahorrado()) }} / {{ plata(metaAhorro()) }}</span>
+              } @else {
+                <span class="mono">sin meta</span>
+              }
+            </div>
+            @if (metaAhorro() > 0) {
+              <div class="barra barra--meta">
+                <span [style.width.%]="barraMeta()"></span>
+              </div>
+            }
+          </div>
+
           @if (errorPresupuesto()) {
             <small class="nota rojo">{{ errorPresupuesto() }}</small>
           } @else if (!presupuestoGuardado().personalizado) {
