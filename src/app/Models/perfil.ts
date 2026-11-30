@@ -1,4 +1,3 @@
-// Coincide con UsuarioResponseDTO.java
 export interface Perfil {
   id: number;
   nombre: string;
@@ -10,7 +9,6 @@ export interface Perfil {
   descripcion: string | null;
 }
 
-// Coincide con ActualizarUsuarioDTO.java
 export interface ActualizarPerfil {
   nombre: string;
   apellido: string;

@@ -2,131 +2,210 @@
   @if (cargando()) {
     <p class="estado">Cargando perfil...</p>
   } @else if (perfil(); as p) {
-    <div class="tarjeta">
-      <div class="cabecera">
-        <span class="avatar">{{ p.nombre.charAt(0) }}</span>
-        <div>
-          <h1>{{ p.nombre }} {{ p.apellido }}</h1>
-          <p class="email">{{ p.email }}</p>
-        </div>
-      </div>
 
+    @if (editando) {
+      <a routerLink="/perfil" class="volver">← Volver a mi perfil</a>
+
+      <article class="visa">
+        <header class="visa-top">
+          <span class="visa-titulo">Editar perfil</span>
+          <span class="visa-numero">{{ p.email }}</span>
+        </header>
+
+        <form [formGroup]="form" (ngSubmit)="guardar()" class="form-editar">
+          @if (error()) {
+            <p class="mensaje error">{{ error() }}</p>
+          }
+
+          <div class="grilla">
+            <div class="campo">
+              <label for="nombre" class="etiqueta">Nombre</label>
+              <input id="nombre" formControlName="nombre" autocomplete="given-name" />
+              @if (invalido('nombre')) { <small>Obligatorio. Solo letras, espacios, ' o -</small> }
+            </div>
+
+            <div class="campo">
+              <label for="apellido" class="etiqueta">Apellido</label>
+              <input id="apellido" formControlName="apellido" autocomplete="family-name" />
+              @if (invalido('apellido')) { <small>Obligatorio. Solo letras, espacios, ' o -</small> }
+            </div>
+
+            <div class="campo">
+              <label for="sexo" class="etiqueta">Sexo</label>
+              <select id="sexo" formControlName="sexo">
+                @for (s of opcionesSexo; track s) {
+                  <option [value]="s">{{ etiquetaSexo[s] }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="posicionLaboral" class="etiqueta">Puesto</label>
+              <select id="posicionLaboral" formControlName="posicionLaboral">
+                @for (pos of posiciones; track pos) {
+                  <option [value]="pos">{{ pos }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="ciudadDestino" class="etiqueta">Ciudad de destino</label>
+              <select id="ciudadDestino" formControlName="ciudadDestino">
+                @for (c of ciudades; track c) {
+                  <option [value]="c">{{ c }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="descripcion" class="etiqueta">Sobre mí</label>
+            <textarea
+              id="descripcion"
+              formControlName="descripcion"
+              rows="4"
+              placeholder="¿De dónde sos? ¿Qué te gustaría hacer en tus días libres? ¿Buscás roommate?"
+            ></textarea>
+            @if (invalido('descripcion')) { <small>Máximo 500 caracteres</small> }
+          </div>
+
+          <div class="acciones">
+            <button type="submit" class="btn btn-gold" [disabled]="guardando()">
+              {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
+            </button>
+            <a routerLink="/perfil" class="btn">Cancelar</a>
+          </div>
+        </form>
+      </article>
+
+    } @else {
       @if (exito()) {
         <p class="mensaje exito">{{ exito() }}</p>
       }
-      @if (error()) {
-        <p class="mensaje error">{{ error() }}</p>
-      }
 
-      @if (!editando()) {
+      <article class="visa">
+        <header class="visa-top">
+          <span class="visa-titulo">Visa · J-1 Exchange Visitor</span>
+          <span class="visa-numero">Nº {{ numero() }}</span>
+        </header>
+
+        <div class="visa-cuerpo">
+          <div class="foto" aria-hidden="true">{{ iniciales() }}</div>
+          <div>
+            <span class="etiqueta etiqueta-gold">Titular</span>
+            <h1 class="titular">{{ p.apellido }}, {{ p.nombre }}</h1>
+            <p class="email">{{ p.email }}</p>
+            <div class="chips">
+              <span class="chip">{{ p.posicionLaboral }}</span>
+              <span class="chip">{{ p.ciudadDestino }}</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="mrz" aria-hidden="true">
+          <span>VISAJ1</span>
+          <span class="mrz-relleno mrz-izq">{{ rellenoIzq }}</span>
+          <span class="mrz-nombre">{{ nombreMrz() }}</span>
+          <span class="mrz-relleno">{{ rellenoDer }}</span>
+        </p>
+
         <dl class="datos">
-          <dt>Sexo</dt>
-          <dd>{{ etiquetaSexo[p.sexo] || p.sexo }}</dd>
-          <dt>Puesto</dt>
-          <dd>{{ p.posicionLaboral }}</dd>
-          <dt>Destino</dt>
-          <dd>{{ p.ciudadDestino }}</dd>
-          <dt>Sobre mí</dt>
-          <dd>{{ p.descripcion || 'Sin descripción' }}</dd>
+          <div>
+            <dt class="etiqueta">Nombre</dt>
+            <dd>{{ p.nombre }}</dd>
+          </div>
+          <div>
+            <dt class="etiqueta">Apellido</dt>
+            <dd>{{ p.apellido }}</dd>
+          </div>
+          <div>
+            <dt class="etiqueta">Ciudad de destino</dt>
+            <dd>{{ p.ciudadDestino }}</dd>
+          </div>
+          <div>
+            <dt class="etiqueta">Puesto</dt>
+            <dd>{{ p.posicionLaboral }}</dd>
+          </div>
+          <div class="ancho">
+            <dt class="etiqueta">Sobre mí</dt>
+            <dd [class.vacio]="!p.descripcion">{{ p.descripcion || 'Todavía no escribiste nada sobre vos.' }}</dd>
+          </div>
         </dl>
 
-        @if (!cambiandoPassword()) {
-          <div class="acciones">
-            <button class="btn btn-gold" (click)="editar()">Editar perfil</button>
-            <button class="btn" (click)="abrirCambioPassword()">Cambiar contraseña</button>
-            <button class="btn btn-peligro" (click)="abrirModal()">Eliminar cuenta</button>
-          </div>
-        } @else {
-          <form [formGroup]="passForm" (ngSubmit)="guardarPassword()" class="formulario">
-            <h2 class="subtitulo">Cambiar contraseña</h2>
+        <div class="visa-acciones">
+          <a routerLink="/perfil/editar" class="btn btn-gold">Editar perfil</a>
+        </div>
+      </article>
 
+      <section class="panel">
+        <div class="panel-fila">
+          <div>
+            <h2 class="panel-titulo">Seguridad</h2>
+            <p class="panel-texto">Actualizá tu contraseña cuando quieras.</p>
+          </div>
+          @if (!cambiandoPassword()) {
+            <button class="btn btn-navy" (click)="abrirCambioPassword()">Cambiar contraseña</button>
+          }
+        </div>
+
+        @if (cambiandoPassword()) {
+          <form [formGroup]="passForm" (ngSubmit)="guardarPassword()" class="formulario">
             @if (errorPassword()) {
               <p class="mensaje error">{{ errorPassword() }}</p>
             }
 
-            <label for="actual">Contraseña actual</label>
+            <label for="actual" class="etiqueta">Contraseña actual</label>
             <input id="actual" type="password" formControlName="actual" autocomplete="current-password" />
             @if (invalidoPass('actual')) { <small>Ingresá tu contraseña actual</small> }
 
-            <label for="nueva">Nueva contraseña</label>
+            <label for="nueva" class="etiqueta">Nueva contraseña</label>
             <input id="nueva" type="password" formControlName="nueva" autocomplete="new-password" />
             @if (invalidoPass('nueva')) { <small>Entre 6 y 72 caracteres</small> }
 
-            <label for="repetir">Repetir nueva contraseña</label>
+            <label for="repetir" class="etiqueta">Repetir nueva contraseña</label>
             <input id="repetir" type="password" formControlName="repetir" autocomplete="new-password" />
             @if (noCoinciden) { <small>Las contraseñas no coinciden</small> }
 
             <div class="acciones">
-              <button type="submit" class="btn btn-gold" [disabled]="guardandoPassword()">
+              <button type="submit" class="btn btn-navy" [disabled]="guardandoPassword()">
                 {{ guardandoPassword() ? 'Guardando...' : 'Guardar contraseña' }}
               </button>
               <button type="button" class="btn" (click)="cancelarCambioPassword()" [disabled]="guardandoPassword()">Cancelar</button>
             </div>
           </form>
         }
-      } @else {
-        <form [formGroup]="form" (ngSubmit)="guardar()" class="formulario">
-          <label for="nombre">Nombre</label>
-          <input id="nombre" formControlName="nombre" />
-          @if (invalido('nombre')) { <small>Obligatorio. Solo letras, espacios, ' o -</small> }
+      </section>
 
-          <label for="apellido">Apellido</label>
-          <input id="apellido" formControlName="apellido" />
-          @if (invalido('apellido')) { <small>Obligatorio. Solo letras, espacios, ' o -</small> }
-
-          <label for="sexo">Sexo</label>
-          <select id="sexo" formControlName="sexo">
-            @for (s of opcionesSexo; track s) {
-              <option [value]="s">{{ etiquetaSexo[s] }}</option>
-            }
-          </select>
-
-          <label for="posicionLaboral">Puesto</label>
-          <select id="posicionLaboral" formControlName="posicionLaboral">
-            @for (pos of posiciones; track pos) {
-              <option [value]="pos">{{ pos }}</option>
-            }
-          </select>
-
-          <label for="ciudadDestino">Destino</label>
-          <select id="ciudadDestino" formControlName="ciudadDestino">
-            @for (c of ciudades; track c) {
-              <option [value]="c">{{ c }}</option>
-            }
-          </select>
-
-          <label for="descripcion">Sobre mí</label>
-          <textarea id="descripcion" formControlName="descripcion" rows="4"></textarea>
-          @if (invalido('descripcion')) { <small>Máximo 500 caracteres</small> }
-
-          <div class="acciones">
-            <button type="submit" class="btn btn-gold" [disabled]="guardando()">
-              {{ guardando() ? 'Guardando...' : 'Guardar' }}
-            </button>
-            <button type="button" class="btn" (click)="cancelarEdicion()" [disabled]="guardando()">Cancelar</button>
+      <section class="panel peligro">
+        <div class="panel-fila">
+          <div>
+            <h2 class="panel-titulo">Zona de peligro</h2>
+            <p class="panel-texto">Al eliminar tu cuenta se borran tu checklist, tus movimientos y tus chats.</p>
           </div>
-        </form>
-      }
-    </div>
+          <button class="btn btn-peligro" (click)="abrirModal()">Eliminar cuenta</button>
+        </div>
+      </section>
 
-    @if (modalAbierto()) {
-      <div class="modal-fondo" (click)="cerrarModal()">
-        <div class="modal" (click)="$event.stopPropagation()">
-          <h2>Eliminar cuenta</h2>
-          <p>Tu cuenta se va a dar de baja y no vas a poder volver a ingresar. Para confirmar, escribí tu contraseña:</p>
-          <input type="password" (input)="onConfirmacion($event)" placeholder="tu contraseña" autocomplete="current-password" />
-          @if (errorModal()) {
-            <p class="mensaje error">{{ errorModal() }}</p>
-          }
-          <div class="acciones">
-            <button class="btn btn-peligro" (click)="eliminar()" [disabled]="!puedeEliminar || eliminando()">
-              {{ eliminando() ? 'Eliminando...' : 'Eliminar definitivamente' }}
-            </button>
-            <button class="btn" (click)="cerrarModal()" [disabled]="eliminando()">Cancelar</button>
+      @if (modalAbierto()) {
+        <div class="modal-fondo" (click)="cerrarModal()">
+          <div class="modal" (click)="$event.stopPropagation()">
+            <h2>Eliminar cuenta</h2>
+            <p>Tu cuenta se va a dar de baja y no vas a poder volver a ingresar. Para confirmar, escribí tu contraseña:</p>
+            <input type="password" (input)="onConfirmacion($event)" placeholder="Tu contraseña" autocomplete="current-password" />
+            @if (errorModal()) {
+              <p class="mensaje error">{{ errorModal() }}</p>
+            }
+            <div class="acciones">
+              <button class="btn btn-peligro" (click)="eliminar()" [disabled]="!puedeEliminar || eliminando()">
+                {{ eliminando() ? 'Eliminando...' : 'Eliminar definitivamente' }}
+              </button>
+              <button class="btn" (click)="cerrarModal()" [disabled]="eliminando()">Cancelar</button>
+            </div>
           </div>
         </div>
-      </div>
+      }
     }
+
   } @else {
     <p class="mensaje error">{{ error() }}</p>
   }

@@ -24,10 +24,9 @@ export const routes: Routes = [
   { path: 'chat/:usuarioId', component: Chat, canActivate: [authGuard] },
   { path: 'admin', component: Admin, canActivate: [adminGuard] },
   { path: 'perfil', component: Perfilpage, canActivate: [authGuard] },
+   { path: 'perfil/editar', component: Perfilpage, canActivate: [authGuard], data: { editar: true } },
   { path: 'finanzas', component: SistGastos, canActivate: [authGuard] },
   { path: 'foro', component: Foro, canActivate: [authGuard] },
   { path: 'foro/tema/:id', component: ForoTema, canActivate: [authGuard] },
-
-  // El comodín SIEMPRE va último: atrapa cualquier URL que no coincida con las de arriba
   { path: '**', redirectTo: '' },
 ];
