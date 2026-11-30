@@ -1,6 +1,79 @@
-footer{
-    padding: 20px;
-    background-color: #14213d;
-    color: white;
-    text-align: center;
+.footer {
+  background: var(--navy);
+  color: var(--paper);
+  padding: 44px 24px 20px;
+}
+
+.columnas {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 32px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid rgba(250, 246, 236, 0.15);
+}
+
+.logo {
+  font-family: var(--f-display);
+  font-size: 1.5rem;
+  color: var(--paper);
+  text-decoration: none;
+}
+.logo span { color: var(--gold); }
+
+.marca p {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+h4 {
+  font-family: var(--f-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+.columnas a,
+.columnas span {
+  display: block;
+  font-size: 0.8rem;
+  margin-bottom: 6px;
+  color: var(--paper);
+  opacity: 0.85;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.columnas a { cursor: pointer; }
+.columnas a:hover { color: var(--gold); opacity: 1; }
+
+.copy {
+  max-width: 1180px;
+  margin: 16px auto 0;
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  opacity: 0.6;
+}
+
+@media (max-width: 760px) {
+  .columnas { grid-template-columns: 1fr 1fr; }
+}
+
+/* El logo no hereda el estilo de los links de las columnas */
+.columnas .logo {
+  display: inline-block;
+  margin: 0;
+  font-size: 1.5rem;
+  text-decoration: none;
+  opacity: 1;
+}
+.columnas .logo span {
+  display: inline;
+  margin: 0;
+  font-size: inherit;
+  text-decoration: none;
+  opacity: 1;
+  color: var(--gold);
 }

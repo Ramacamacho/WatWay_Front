@@ -1,21 +1,38 @@
 <header class="header">
-  <nav class="mae">
-    <p class="logo" routerLink="/"><img src="watwaylogo.png" alt="WatWay - Inicio"></p>
+  <nav class="nav">
+    <a class="logo" routerLink="/" aria-label="WatWay - Inicio">WAT<span>WAY</span></a>
 
     @if (estaLogueado()) {
-      <p class="link" routerLink="/checklist">Checklist</p>
-      <p class="link" routerLink="/match">Match</p>
-      <p class="link" routerLink="/foro">Foro</p>
-      <p class="link" routerLink="/finanzas">Mis finanzas</p>
-      <p class="link" routerLink="/perfil">Mi perfil</p>
-      @if (esAdmin()) {
-        <p class="link" routerLink="/admin">Admin</p>
-      }
-      <p class="btn btn-gold" (click)="cerrarSesion()">Cerrar sesión</p>
+      <div class="links">
+        <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
+        <a routerLink="/checklist" routerLinkActive="activo">Checklist</a>
+        <a routerLink="/finanzas" routerLinkActive="activo">Finanzas</a>
+        <a routerLink="/match" routerLinkActive="activo">Match</a>
+        <a routerLink="/foro" routerLinkActive="activo">Foro</a>
+        @if (esAdmin()) {
+          <a routerLink="/admin" routerLinkActive="activo">Admin</a>
+        }
+      </div>
+
+      <div class="usuario">
+        <button class="avatar" type="button" (click)="alternarMenu()" [attr.aria-expanded]="menuAbierto()"
+                aria-label="Menú de la cuenta">{{ iniciales() }}</button>
+        @if (menuAbierto()) {
+          <div class="menu" (mouseleave)="cerrarMenu()">
+            <a routerLink="/perfil" (click)="cerrarMenu()">Mi perfil</a>
+            <button type="button" (click)="cerrarSesion()">Cerrar sesión</button>
+          </div>
+        }
+      </div>
     } @else {
-      <p class="link" routerLink="/sobrenosotros">Sobre nosotros</p>
-      <p class="btn btn-gold" routerLink="/login">Iniciar sesión</p>
-      <p class="btn btn-gold" routerLink="/crearcuenta">Crear cuenta</p>
+      <div class="links links--publico">
+        <a (click)="irASeccion('como-funciona')">Cómo funciona</a>
+        <a (click)="irASeccion('funciones')">Funciones</a>
+        <a (click)="irASeccion('agencias')">Para agencias</a>
+        <a (click)="irASeccion('preguntas')">Preguntas</a>
+        <a class="subrayado" routerLink="/login">Iniciar sesión</a>
+      </div>
+      <a class="boton boton--gold" routerLink="/crearcuenta">Crear cuenta gratis</a>
     }
   </nav>
 </header>

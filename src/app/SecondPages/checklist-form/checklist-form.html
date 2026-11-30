@@ -1,96 +1,142 @@
-@if (cargando()) {
-  <p class="estado">Cargando...</p>
-} @else if (error()) {
-  <p class="estado error">{{ error() }}</p>
-}
+<section class="pagina" [class.celebrando]="celebrando()">
 
-@if (resumen(); as r) {
-  <section class="checklist" [class.celebrando]="celebrando()">
+  @if (celebrando()) {
+    <div class="confetti" aria-hidden="true">
+      @for (n of confeti; track n) {
+        <span [style.--i]="n"></span>
+      }
+    </div>
+  }
 
-    @if (celebrando()) {
-      <div class="confetti" aria-hidden="true">
-        @for (n of confeti; track n) {
-          <span [style.--i]="n"></span>
+  @if (cargando()) {
+    <p class="estado">Cargando...</p>
+  } @else if (!resumen() && error()) {
+    <p class="aviso-error">{{ error() }}</p>
+  }
+
+  @if (resumen(); as r) {
+    <div class="grilla">
+
+      <!-- ===== Columna izquierda: resumen ===== -->
+      <aside class="card resumen">
+        <h1 class="display">Mi checklist</h1>
+
+        <div class="progreso">
+          <svg viewBox="0 0 100 100" class="dona" role="img" [attr.aria-label]="progreso() + '% completado'">
+            <circle cx="50" cy="50" r="40" class="dona-fondo" />
+            <circle cx="50" cy="50" r="40" class="dona-arco"
+                    [attr.stroke-dasharray]="arco() + ' ' + circunferencia" />
+            <text x="50" y="50" class="dona-texto">{{ progreso() }}%</text>
+          </svg>
+          <ul class="conteos">
+            <li><strong>{{ completados() }}</strong> completados</li>
+            <li><strong>{{ faltantes() }}</strong> faltantes</li>
+            @if (vencidos() > 0) {
+              <li class="rojo"><strong>{{ vencidos() }}</strong> {{ vencidos() === 1 ? 'vencido' : 'vencidos' }}</li>
+            }
+          </ul>
+        </div>
+
+        <span class="etiqueta">Etapas</span>
+        <ul class="etapas">
+          @for (e of etapasResumen(); track e.nombre) {
+            <li><span>{{ e.nombre }}</span><strong>{{ e.hechos }}/{{ e.items.length }}</strong></li>
+          }
+        </ul>
+
+        @if (agregando()) {
+          <div class="agregar">
+            @if (disponibles().length > 0) {
+              <select class="campo-input" [value]="nuevoDocumento()" (change)="onNuevoDocumento($event)">
+                <option value="">Elegí un documento</option>
+                @for (d of disponibles(); track d) {
+                  <option [value]="d">{{ labels[d] }}</option>
+                }
+              </select>
+              <label class="fecha-label">
+                Fecha límite (opcional)
+                <input class="campo-input" type="date" [value]="nuevaFecha()" (change)="onNuevaFecha($event)" />
+              </label>
+              <div class="agregar-botones">
+                <button type="button" class="boton boton--borde boton--chico" (click)="cancelarAgregar()">Cancelar</button>
+                <button type="button" class="boton boton--chico" (click)="agregar()" [disabled]="!nuevoDocumento()">Agregar</button>
+              </div>
+            } @else {
+              <p class="vacio">Ya tenés todos los documentos.</p>
+              <button type="button" class="boton boton--borde boton--chico" (click)="cancelarAgregar()">Cerrar</button>
+            }
+          </div>
+        } @else {
+          <button type="button" class="boton agregar-btn" (click)="abrirAgregar()">+ Agregar documento</button>
+        }
+
+        @if (error()) {
+          <p class="aviso-error">{{ error() }}</p>
+        }
+      </aside>
+
+      <!-- ===== Columna derecha: una tarjeta por etapa ===== -->
+      <div class="etapas-col">
+        @for (e of etapas(); track e.nombre) {
+          <article class="card etapa">
+            <header>
+              <h2 class="display">{{ e.nombre }}</h2>
+              <span class="contador">{{ e.hechos }} de {{ e.items.length }}</span>
+            </header>
+
+            @for (item of e.items; track item.id) {
+              <div class="item" [class.hecho]="item.completado">
+                <label class="check">
+                  <input type="checkbox" [checked]="item.completado" (change)="toggle(item)" />
+                  <span class="caja" aria-hidden="true"></span>
+                  <span class="nombre">{{ labels[item.documento] }}</span>
+                </label>
+
+                @if (etiqueta(item); as et) {
+                  <span [class]="'chip chip--' + et.clase">{{ et.texto }}</span>
+                }
+
+                <button type="button" class="ayuda-btn" [class.activo]="ayudaId() === item.id"
+                        (click)="alternarAyuda(item.id)" aria-label="Cómo conseguirlo">?</button>
+
+                <div class="menu-wrap">
+                  <button type="button" class="puntos" aria-label="Opciones" (click)="alternarMenu(item.id)">⋯</button>
+                  @if (menuId() === item.id) {
+                    <div class="menu">
+                      @if (confirmandoId() === item.id) {
+                        <span class="confirmar">¿Quitar de tu checklist?</span>
+                        <div class="menu-botones">
+                          <button type="button" class="boton boton--chico boton--peligro" (click)="quitar(item)">Quitar</button>
+                          <button type="button" class="boton boton--chico boton--borde" (click)="cancelarQuitar()">No</button>
+                        </div>
+                      } @else {
+                        @if (!item.completado) {
+                          <label class="menu-fecha">
+                            Fecha límite
+                            <input class="campo-input" type="date" [value]="item.fechaLimite ?? ''"
+                                   (change)="cambiarFecha(item, $event)" />
+                          </label>
+                        }
+                        <button type="button" class="opcion opcion--roja" (click)="pedirConfirmacion(item.id)">Quitar del checklist</button>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+
+              @if (ayudaId() === item.id) {
+                <div class="ayuda">
+                  <strong>Cómo conseguirlo:</strong> {{ ayuda[item.documento] }}
+                </div>
+              }
+            }
+          </article>
+        } @empty {
+          <div class="card etapa vacia">
+            <p>Tu checklist está vacío. Tocá <strong>+ Agregar documento</strong> para empezar.</p>
+          </div>
         }
       </div>
-    }
-
-    <h2 class="titulo">Mi checklist</h2>
-
-    <div class="progreso">
-      <div class="progreso-info">
-        <span>Progreso</span>
-        <strong>{{ r.progreso | number:'1.0-0' }}%</strong>
-      </div>
-      <div class="barra">
-        <div class="barra-relleno" [style.width.%]="r.progreso"></div>
-      </div>
     </div>
-
-    <h3 class="subtitulo">Faltantes ({{ r.faltantes.length }})</h3>
-    <ul class="lista">
-      @for (item of r.faltantes; track item.id) {
-        <li class="item">
-          <label class="item-label">
-            <input type="checkbox" [checked]="item.completado" (change)="toggle(item)" />
-            <span class="caja"></span>
-            <span class="item-texto">{{ labels[item.documento] }}</span>
-          </label>
-          <div class="item-acciones">
-            <label class="fecha">
-              Límite
-              <input type="date" [value]="item.fechaLimite ?? ''" (change)="cambiarFecha(item, $event)" />
-            </label>
-            @if (confirmandoId() === item.id) {
-              <button class="btn-mini peligro" (click)="quitar(item)">Quitar</button>
-              <button class="btn-mini" (click)="cancelarQuitar()">No</button>
-            } @else {
-              <button class="btn-mini" title="Quitar del checklist" (click)="pedirConfirmacion(item.id)">✕</button>
-            }
-          </div>
-        </li>
-      } @empty {
-        <li class="vacio">No te falta ningún documento 🎉</li>
-      }
-    </ul>
-
-    <h3 class="subtitulo">Completados ({{ r.completados.length }})</h3>
-    <ul class="lista">
-      @for (item of r.completados; track item.id) {
-        <li class="item completado">
-          <label class="item-label">
-            <input type="checkbox" [checked]="item.completado" (change)="toggle(item)" />
-            <span class="caja"></span>
-            <span class="item-texto">{{ labels[item.documento] }}</span>
-          </label>
-          <div class="item-acciones">
-            @if (confirmandoId() === item.id) {
-              <button class="btn-mini peligro" (click)="quitar(item)">Quitar</button>
-              <button class="btn-mini" (click)="cancelarQuitar()">No</button>
-            } @else {
-              <button class="btn-mini" title="Quitar del checklist" (click)="pedirConfirmacion(item.id)">✕</button>
-            }
-          </div>
-        </li>
-      } @empty {
-        <li class="vacio">Todavía no completaste ninguno</li>
-      }
-    </ul>
-
-    <h3 class="subtitulo">Agregar documento</h3>
-    @if (disponibles().length > 0) {
-      <div class="agregar">
-        <select [value]="nuevoDocumento()" (change)="onNuevoDocumento($event)">
-          <option value="">Elegí un documento</option>
-          @for (d of disponibles(); track d) {
-            <option [value]="d">{{ labels[d] }}</option>
-          }
-        </select>
-        <input type="date" [value]="nuevaFecha()" (change)="onNuevaFecha($event)" title="Fecha límite (opcional)" />
-        <button class="btn-agregar" (click)="agregar()" [disabled]="!nuevoDocumento()">Agregar</button>
-      </div>
-    } @else {
-      <p class="vacio">Ya tenés todos los documentos en tu checklist.</p>
-    }
-  </section>
-}
+  }
+</section>

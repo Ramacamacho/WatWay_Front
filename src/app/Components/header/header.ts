@@ -1,16 +1,43 @@
-import { Component, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Auth } from '../../Servicios/auth';
+import { PerfilService } from '../../Servicios/perfil-service';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './header.html',
   styleUrl: './header.css',
 })
 export class Header {
   private auth = inject(Auth);
+  private perfilService = inject(PerfilService);
   private router = inject(Router);
+
+  // Nombre del usuario logueado, para las iniciales del círculo
+  private nombreCompleto = signal('');
+  menuAbierto = signal(false);
+
+  iniciales = computed(() => {
+    const partes = this.nombreCompleto().trim().split(/\s+/).filter(Boolean);
+    const letras = partes.slice(0, 2).map((p) => p.charAt(0).toUpperCase()).join('');
+    return letras || (this.auth.email() ?? '?').charAt(0).toUpperCase();
+  });
+
+  constructor() {
+    // Cada vez que cambia la sesión (login / logout) se actualiza el nombre
+    effect(() => {
+      if (this.auth.estaLogueado()) {
+        this.perfilService.getPerfil().subscribe({
+          next: (p) => this.nombreCompleto.set(`${p.nombre} ${p.apellido}`),
+          error: () => this.nombreCompleto.set(''),
+        });
+      } else {
+        this.nombreCompleto.set('');
+        this.menuAbierto.set(false);
+      }
+    });
+  }
 
   estaLogueado() {
     return this.auth.estaLogueado();
@@ -20,7 +47,23 @@ export class Header {
     return this.auth.esAdmin();
   }
 
+  alternarMenu() {
+    this.menuAbierto.update((v) => !v);
+  }
+
+  cerrarMenu() {
+    this.menuAbierto.set(false);
+  }
+
+  // En la landing, los links llevan a cada sección de la página
+  irASeccion(id: string) {
+    this.router.navigate(['/'], { fragment: id }).then(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
   cerrarSesion() {
+    this.cerrarMenu();
     this.auth.logout().subscribe({
       next: () => this.router.navigate(['/login']),
       error: () => this.router.navigate(['/login']),

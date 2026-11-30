@@ -1,38 +1,147 @@
+<!-- ===== HERO ===== -->
 <section class="hero">
   <div class="hero__texto">
-    <span class="sello">Work and Travel</span>
-
-    <h1 class="titulo">Tu intercambio de verano ordenado de punta a punta.</h1>
-
-    <p class="descripcion">
-      WatWay reúne tu checklist de documentos y los gastos compartidos del viaje
-      en un solo lugar, para que te ocupes de disfrutar y nosotros nos
-      encargamos del resto.
+    <span class="sello">Work &amp; Travel · J-1</span>
+    <h1 class="display titulo">Tu temporada<br> en EE.UU.,<br> ordenada de<br> punta a punta.</h1>
+    <p class="bajada">
+      Documentos, plata, compañeros de viaje y dudas de cada estado: todo lo que
+      necesitás para tu Work &amp; Travel, en un solo lugar.
     </p>
-
-    <a class="btn" routerLink="/crearcuenta">Crear cuenta </a>
+    <div class="acciones">
+      @if (estaLogueado()) {
+        <a class="boton" routerLink="/checklist">Ir a mi checklist</a>
+      } @else {
+        <a class="boton" routerLink="/crearcuenta">Crear cuenta gratis</a>
+      }
+      <a class="boton boton--borde" (click)="irA('como-funciona')">Ver cómo funciona</a>
+    </div>
   </div>
 
-  <div class="hero__imagen">
-    <img src="avion-gastos.svg" alt="Avión sobre libreta de gastos" />
+  <!-- Tarjeta "boarding pass" de ejemplo -->
+  <div class="pase-wrap" aria-hidden="true">
+    <div class="pase">
+      <div class="pase__cabecera">
+        <span class="display">Boarding pass</span>
+        <span class="ruta">EZE → SLC</span>
+      </div>
+      <div class="pase__datos">
+        <div><small>Pasajero</small><strong>Lautaro C.</strong></div>
+        <div><small>Destino</small><strong>Park City, UT</strong></div>
+        <div><small>Puesto</small><strong>Housekeeping</strong></div>
+        <div><small>Salida</small><strong>02 DIC</strong></div>
+      </div>
+      <div class="pase__pie">
+        <div class="fila"><span>Checklist</span><strong>11 / 16</strong></div>
+        <div class="barra"><span style="width: 69%"></span></div>
+        <div class="fila"><span>Balance del mes</span><strong class="verde">+ US$ 1.240</strong></div>
+        <div class="fila"><span>Matches en tu ciudad</span><strong>3</strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CÓMO FUNCIONA ===== -->
+<section class="bloque bloque--papel" id="como-funciona">
+  <div class="contenido">
+    <span class="kicker">Cómo funciona</span>
+    <h2 class="display seccion-titulo">Tres sellos y estás listo</h2>
+
+    <div class="pasos">
+      <article>
+        <span class="numero">1</span>
+        <h3 class="display">Armá tu checklist</h3>
+        <p>Te generamos la lista de documentos del programa: pasaporte, DS-2019, SEVIS, DS-160, visa, SSN.
+          Poné fechas y te avisamos antes de que venzan.</p>
+      </article>
+      <article>
+        <span class="numero">2</span>
+        <h3 class="display">Conocé a tu gente</h3>
+        <p>Encontrá a quienes viajan a tu misma ciudad o trabajan en lo mismo. Hacé match, chateá y
+          coordiná vivienda o el viaje.</p>
+      </article>
+      <article>
+        <span class="numero">3</span>
+        <h3 class="display">Llevá tus números</h3>
+        <p>Cargá cada sueldo, propina y gasto. Sabés cuánto te queda, en qué se te va la plata y cuánto
+          ahorraste para el viaje final.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FUNCIONES ===== -->
+<section class="bloque" id="funciones">
+  <div class="contenido">
+    <span class="kicker">Funciones</span>
+    <h2 class="display seccion-titulo">Todo tu programa en una app</h2>
+
+    <div class="funciones">
+      @for (f of funciones; track f.titulo) {
+        <article class="card funcion">
+          <span class="icono">
+            @switch (f.icono) {
+              @case ('check') {
+                <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 12l3 3 5-6"/></svg>
+              }
+              @case ('plata') {
+                <svg viewBox="0 0 24 24"><path d="M12 3v18M16 7.5c0-1.7-1.8-3-4-3s-4 1.3-4 3 1.8 2.6 4 3 4 1.3 4 3-1.8 3-4 3-4-1.3-4-3"/></svg>
+              }
+              @case ('chat') {
+                <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>
+              }
+              @case ('mapa') {
+                <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14"/></svg>
+              }
+            }
+          </span>
+          <h3 class="display">{{ f.titulo }}</h3>
+          <p>{{ f.texto }}</p>
+          <div class="captura">[Captura real de la app]</div>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ===== AGENCIAS ===== -->
+<section class="bloque bloque--navy" id="agencias">
+  <div class="contenido agencias">
+    <div>
+      <span class="kicker">Para agencias</span>
+      <h2 class="display seccion-titulo">Acompañá a todo tu grupo desde un panel</h2>
+      <p>Mirá el avance del checklist de cada participante, mandá avisos al grupo, publicá preguntas
+        frecuentes y mostrá dónde tenés empleadores.</p>
+    </div>
+    <div class="acciones">
+      <a class="boton boton--gold">Quiero una demo</a>
+      <a class="boton boton--claro">Ver planes</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PREGUNTAS ===== -->
+<section class="bloque" id="preguntas">
+  <div class="contenido angosto">
+    <h2 class="display seccion-titulo centrado">Preguntas frecuentes</h2>
+    <div class="faq">
+      @for (p of preguntas; track p.pregunta) {
+        <details>
+          <summary>{{ p.pregunta }}</summary>
+          <p>{{ p.respuesta }}</p>
+        </details>
+      }
+    </div>
   </div>
 
-  <div class="tarjetas">
-    <article class="tarjeta">
-      <h2>Checklist de documentos</h2>
-      <p>Pasaporte, visa, entrevistas y comprobantes: con tu cuenta tildás cada paso y ves qué te falta.</p>
-    </article>
-
-    <article class="tarjeta">
-      <h2>Sistema financiero</h2>
-      <p>Administra tus gastos e ingresos para poder lograr mantener tus finanzas organizadas y al dia en tu programa WAT. </p>
-    </article>
-
-    <article class="tarjeta">
-      <h2>Chat con tu grupo</h2>
-      <p>Coordiná con tus compañeros de viaje sin salir de WatWay.</p>
-    </article>
+  <div class="contenido">
+    <div class="cta">
+      <h2 class="display">¿Ya tenés fecha de vuelo?</h2>
+      <p>Armá tu checklist en dos minutos. Es gratis para participantes.</p>
+      @if (estaLogueado()) {
+        <a class="boton" routerLink="/checklist">Ir a mi checklist</a>
+      } @else {
+        <a class="boton" routerLink="/crearcuenta">Crear cuenta gratis</a>
+      }
+    </div>
   </div>
-
- 
 </section>

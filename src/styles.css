@@ -1,3 +1,30 @@
+/* =========================================================
+   WatWay - estilos globales (paleta y tipografías del diseño)
+   Todas las pantallas usan estas variables, así si cambia un
+   color se cambia en un solo lugar.
+   ========================================================= */
+:root {
+  --navy: #14213d;      /* azul oscuro: header, textos, bordes */
+  --navy-2: #1d2c4f;
+  --cream: #f2e6d3;     /* fondo general */
+  --paper: #faf6ec;     /* fondo de tarjetas */
+  --beige: #eadcc4;     /* separadores y bloques suaves */
+  --gold: #b08d3c;      /* dorado: acentos y botones */
+  --red: #b3261e;
+  --red-bg: #f6d9d4;
+  --green: #2e7d4f;
+  --yellow-bg: #f7e6b5;
+  --muted: #5b6275;
+
+  --f-display: 'Anton', 'Bebas Neue', 'Oswald', Impact, sans-serif;
+  --f-mono: 'IBM Plex Mono', 'Courier New', monospace;
+  --f-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --borde: 2px solid var(--navy);
+  --sombra: 6px 6px 0 var(--navy);
+  --sombra-chica: 4px 4px 0 var(--navy);
+}
+
 * {
   padding: 0;
   margin: 0;
@@ -5,7 +32,18 @@
 }
 
 body {
-  background-color: beige;
+  background-color: var(--cream);
+  color: var(--navy);
+  font-family: var(--f-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
 }
 
 /* Hace que cualquier página que cargue el router llene el espacio entre header y footer */
@@ -19,3 +57,83 @@ main > router-outlet {
 main > * {
   flex: 1;
 }
+
+/* ---------- Piezas reutilizables ---------- */
+
+/* Títulos grandes en mayúsculas (fuente condensada) */
+.display {
+  font-family: var(--f-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  line-height: 1;
+}
+
+/* Etiqueta chica en mono, por ejemplo "CÓMO FUNCIONA" */
+.kicker {
+  font-family: var(--f-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* Tarjeta con borde y sombra dura */
+.card {
+  background: var(--paper);
+  border: var(--borde);
+  box-shadow: var(--sombra);
+}
+
+/* Botones */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border: var(--borde);
+  background: var(--navy);
+  color: var(--paper);
+  font-family: var(--f-sans);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+}
+.boton:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--gold); }
+.boton:disabled { opacity: 0.5; cursor: not-allowed; }
+.boton--gold { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+.boton--gold:hover:not(:disabled) { box-shadow: 3px 3px 0 var(--navy); }
+.boton--borde { background: transparent; color: var(--navy); }
+.boton--claro { background: transparent; color: var(--paper); border-color: var(--paper); }
+.boton--chico { padding: 6px 12px; font-size: 0.78rem; }
+.boton--peligro { background: var(--red); border-color: var(--red); color: #fff; }
+
+/* Mensajes de estado */
+.aviso-error {
+  background: var(--red-bg);
+  color: var(--red);
+  border-left: 4px solid var(--red);
+  padding: 10px 14px;
+  font-size: 0.9rem;
+}
+.aviso-ok {
+  background: #dcefe2;
+  color: var(--green);
+  border-left: 4px solid var(--green);
+  padding: 10px 14px;
+  font-size: 0.9rem;
+}
+
+/* Campos de formulario */
+.campo-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: var(--borde);
+  background: #fff;
+  font-size: 0.9rem;
+}
+.campo-input:focus { outline: 3px solid var(--gold); outline-offset: 0; }

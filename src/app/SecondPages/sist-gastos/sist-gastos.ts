@@ -1,7 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import { DecimalPipe } from '@angular/common';
 import { Movimiento, TipoMovimiento } from '../../Models/movimiento';
 import { MovimientoService } from '../../Servicios/movimiento-service';
 
@@ -10,8 +10,25 @@ interface Categoria {
   texto: string;
 }
 
+type Filtro = 'TODOS' | 'INGRESO' | 'GASTO';
+
+// ⚠ Valores de EJEMPLO: el back todavía no guarda presupuestos ni metas.
+// Cuando exista ese endpoint, estos números se reemplazan por los del usuario.
+const PRESUPUESTO_EJEMPLO: Record<string, number> = {
+  CASA: 600,
+  COMIDA: 300,
+  TRANSPORTE: 460,
+  SALIDAS: 150,
+};
+const META_AHORRO_EJEMPLO = 2500;
+
+const MESES = [
+  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+];
+
 @Component({
-  imports: [ReactiveFormsModule, CurrencyPipe],
+  imports: [ReactiveFormsModule, DecimalPipe],
   selector: 'app-sist-gastos',
   styleUrl: './sist-gastos.css',
   templateUrl: './sist-gastos.html',
@@ -22,13 +39,14 @@ export class SistGastos implements OnInit {
 
   // Cada tipo de movimiento tiene sus propias categorías
   readonly categoriasGasto: Categoria[] = [
+    { valor: 'CASA', texto: 'Alojamiento' },
     { valor: 'COMIDA', texto: 'Comida' },
     { valor: 'TRANSPORTE', texto: 'Transporte' },
-    { valor: 'CASA', texto: 'Alojamiento' },
+    { valor: 'SALIDAS', texto: 'Salidas' },
     { valor: 'OTROS', texto: 'Otros' },
   ];
   readonly categoriasIngreso: Categoria[] = [
-    { valor: 'SALARIO', texto: 'Salario' },
+    { valor: 'SALARIO', texto: 'Sueldo' },
     { valor: 'PROPINAS', texto: 'Propinas' },
     { valor: 'OTROS', texto: 'Otros' },
   ];
@@ -49,6 +67,14 @@ export class SistGastos implements OnInit {
   editandoId = signal<number | null>(null);
   confirmandoId = signal<number | null>(null);
   tipo = signal<TipoMovimiento>('GASTO');
+
+  // Estado de la pantalla
+  modalAbierto = signal(false);
+  filtro = signal<Filtro>('TODOS');
+  menuId = signal<number | null>(null);
+  // Mes que se está mirando (por defecto, el actual)
+  anio = signal(new Date().getFullYear());
+  mes = signal(new Date().getMonth()); // 0 = enero
 
   categorias = computed(() => (this.tipo() === 'GASTO' ? this.categoriasGasto : this.categoriasIngreso));
 
@@ -71,6 +97,22 @@ export class SistGastos implements OnInit {
     });
   }
 
+  // ---------- Formulario (modal) ----------
+
+  nuevo(): void {
+    this.limpiarFormulario();
+    // Por comodidad, la fecha arranca en hoy
+    this.formulario.controls.date.setValue(this.hoyISO());
+    this.mensaje.set('');
+    this.error.set('');
+    this.modalAbierto.set(true);
+  }
+
+  cerrarModal(): void {
+    this.modalAbierto.set(false);
+    this.limpiarFormulario();
+  }
+
   // CREATE o UPDATE, según si estamos editando
   registrar(): void {
     if (this.formulario.invalid) {
@@ -91,7 +133,8 @@ export class SistGastos implements OnInit {
     peticion.subscribe({
       next: () => {
         this.guardando.set(false);
-        this.mensaje.set(id === null ? 'Movimiento registrado correctamente' : 'Movimiento actualizado');
+        this.mensaje.set(id === null ? 'Movimiento registrado' : 'Movimiento actualizado');
+        this.modalAbierto.set(false);
         this.limpiarFormulario();
         this.cargar();
       },
@@ -104,6 +147,7 @@ export class SistGastos implements OnInit {
 
   // Pasa un movimiento al formulario para editarlo
   editar(m: Movimiento): void {
+    this.menuId.set(null);
     this.editandoId.set(m.id ?? null);
     this.confirmandoId.set(null);
     this.tipo.set(m.type);
@@ -115,11 +159,8 @@ export class SistGastos implements OnInit {
       category: m.category,
     });
     this.mensaje.set('');
-    document.querySelector('.formulario')?.scrollIntoView({ behavior: 'smooth' });
-  }
-
-  cancelarEdicion(): void {
-    this.limpiarFormulario();
+    this.error.set('');
+    this.modalAbierto.set(true);
   }
 
   // DELETE (con confirmación)
@@ -129,6 +170,7 @@ export class SistGastos implements OnInit {
 
   cancelarEliminar(): void {
     this.confirmandoId.set(null);
+    this.menuId.set(null);
   }
 
   eliminar(m: Movimiento): void {
@@ -137,16 +179,23 @@ export class SistGastos implements OnInit {
       next: () => {
         this.movimientos.update((lista) => lista.filter((x) => x.id !== m.id));
         this.confirmandoId.set(null);
-        if (this.editandoId() === m.id) this.limpiarFormulario();
+        this.menuId.set(null);
       },
       error: () => this.error.set('No se pudo eliminar el movimiento'),
     });
   }
 
+  alternarMenu(id: number | undefined): void {
+    if (id === undefined) return;
+    this.confirmandoId.set(null);
+    this.menuId.update((actual) => (actual === id ? null : id));
+  }
+
   // Al cambiar de gasto a ingreso (o al revés) la categoría vuelve a "Otros"
-  cambiarTipo(): void {
-    this.tipo.set(this.formulario.controls.type.value);
-    this.formulario.controls.category.setValue('OTROS');
+  cambiarTipo(tipo: TipoMovimiento): void {
+    this.formulario.controls.type.setValue(tipo);
+    this.tipo.set(tipo);
+    this.formulario.controls.category.setValue(tipo === 'INGRESO' ? 'SALARIO' : 'OTROS');
   }
 
   private limpiarFormulario(): void {
@@ -161,47 +210,124 @@ export class SistGastos implements OnInit {
     });
   }
 
-  // "2026-11-12" -> "12/11/2026"
-  fecha(valor: string): string {
-    return valor ? valor.split('-').reverse().join('/') : '';
+  // ---------- Mes ----------
+
+  nombreMes = computed(() => `${MESES[this.mes()]} ${this.anio()}`);
+
+  mesAnterior(): void {
+    if (this.mes() === 0) {
+      this.mes.set(11);
+      this.anio.update((a) => a - 1);
+    } else {
+      this.mes.update((m) => m - 1);
+    }
+  }
+
+  mesSiguiente(): void {
+    if (this.mes() === 11) {
+      this.mes.set(0);
+      this.anio.update((a) => a + 1);
+    } else {
+      this.mes.update((m) => m + 1);
+    }
+  }
+
+  // Movimientos del mes elegido ("2026-11-25" empieza con "2026-11")
+  private delMes = computed(() => {
+    const prefijo = `${this.anio()}-${String(this.mes() + 1).padStart(2, '0')}`;
+    return this.movimientos().filter((m) => m.date?.startsWith(prefijo));
+  });
+
+  // ---------- Totales del mes ----------
+
+  ingresos = computed(() => this.sumar(this.delMes().filter((m) => m.type === 'INGRESO')));
+  gastos = computed(() => this.sumar(this.delMes().filter((m) => m.type === 'GASTO')));
+  balance = computed(() => this.ingresos() - this.gastos());
+  cantidadIngresos = computed(() => this.delMes().filter((m) => m.type === 'INGRESO').length);
+  porcentajeGastado = computed(() =>
+    this.ingresos() > 0 ? Math.round((this.gastos() / this.ingresos()) * 100) : 0
+  );
+
+  readonly metaAhorro = META_AHORRO_EJEMPLO;
+  porcentajeMeta = computed(() =>
+    Math.max(0, Math.round((this.balance() / this.metaAhorro) * 100))
+  );
+
+  // ---------- Lista agrupada por día ----------
+
+  grupos = computed(() => {
+    const filtro = this.filtro();
+    const lista = this.delMes()
+      .filter((m) => filtro === 'TODOS' || m.type === filtro)
+      .sort((a, b) => b.date.localeCompare(a.date) || (b.id ?? 0) - (a.id ?? 0));
+
+    const grupos: { fecha: string; neto: number; movimientos: Movimiento[] }[] = [];
+    for (const m of lista) {
+      let grupo = grupos.find((g) => g.fecha === m.date);
+      if (!grupo) {
+        grupo = { fecha: m.date, neto: 0, movimientos: [] };
+        grupos.push(grupo);
+      }
+      grupo.movimientos.push(m);
+      grupo.neto += m.type === 'INGRESO' ? Number(m.cost) : -Number(m.cost);
+    }
+    return grupos;
+  });
+
+  // ---------- Presupuesto (valores de ejemplo) ----------
+
+  presupuesto = computed(() =>
+    Object.entries(PRESUPUESTO_EJEMPLO).map(([categoria, limite]) => {
+      const gastado = this.sumar(
+        this.delMes().filter((m) => m.type === 'GASTO' && m.category === categoria)
+      );
+      return {
+        texto: this.textoCategoria(categoria),
+        gastado,
+        limite,
+        porcentaje: Math.min(100, (gastado / limite) * 100),
+        exceso: Math.max(0, gastado - limite),
+      };
+    })
+  );
+
+  // ---------- Formatos ----------
+
+  // 1400 -> "US$ 1,400"
+  plata(valor: number): string {
+    return 'US$ ' + Math.abs(valor).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  }
+
+  // "2026-11-25" -> "HOY · 25 NOV" o "23 NOV"
+  etiquetaDia(fecha: string): string {
+    const [a, m, d] = fecha.split('-').map(Number);
+    const corto = `${String(d).padStart(2, '0')} ${MESES[m - 1].slice(0, 3).toUpperCase()}`;
+    const hoy = new Date();
+    const esHoy = hoy.getFullYear() === a && hoy.getMonth() === m - 1 && hoy.getDate() === d;
+    return esHoy ? `Hoy · ${corto}` : corto;
   }
 
   textoCategoria(valor: string): string {
     return [...this.categoriasGasto, ...this.categoriasIngreso].find((c) => c.valor === valor)?.texto ?? valor;
   }
 
-  // ===== Totales y gráficos =====
+  // Ícono según la categoría
+  icono(m: Movimiento): string {
+    if (m.type === 'INGRESO') return 'plata';
+    switch (m.category) {
+      case 'COMIDA': return 'comida';
+      case 'TRANSPORTE': return 'bus';
+      case 'CASA': return 'casa';
+      default: return 'otro';
+    }
+  }
 
-  ingresos = computed(() =>
-    this.movimientos()
-      .filter((m) => m.type === 'INGRESO')
-      .reduce((total, m) => total + Number(m.cost), 0)
-  );
+  private sumar(lista: Movimiento[]): number {
+    return lista.reduce((total, m) => total + Number(m.cost), 0);
+  }
 
-  gastos = computed(() =>
-    this.movimientos()
-      .filter((m) => m.type === 'GASTO')
-      .reduce((total, m) => total + Number(m.cost), 0)
-  );
-
-  balance = computed(() => this.ingresos() - this.gastos());
-
-  private maxComparacion = computed(() => Math.max(this.ingresos(), this.gastos(), 1));
-  porcentajeIngresos = computed(() => (this.ingresos() / this.maxComparacion()) * 100);
-  porcentajeGastos = computed(() => (this.gastos() / this.maxComparacion()) * 100);
-
-  gastosPorCategoria = computed(() =>
-    this.categoriasGasto
-      .map((c) => {
-        const monto = this.movimientos()
-          .filter((m) => m.type === 'GASTO' && m.category === c.valor)
-          .reduce((total, m) => total + Number(m.cost), 0);
-        return {
-          categoria: c.texto,
-          monto,
-          porcentaje: this.gastos() > 0 ? (monto / this.gastos()) * 100 : 0,
-        };
-      })
-      .filter((c) => c.monto > 0)
-  );
+  private hoyISO(): string {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
 }

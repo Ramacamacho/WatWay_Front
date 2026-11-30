@@ -1,249 +1,217 @@
-<section class="dashboard">
+<section class="libreta">
 
-  
-  <header class="dashboard-header">
-    <div>
-      <span class="etiqueta">WATWAY FINANCE</span>
-      <h1>Mi economía</h1>
-      <p>Controlá tus ingresos y gastos durante tu Work & Travel.</p>
+  <!-- ===== Encabezado ===== -->
+  <header class="encabezado">
+    <h1 class="display">Mi libreta</h1>
+
+    <div class="controles">
+      <div class="mes">
+        <button type="button" class="flecha" (click)="mesAnterior()" aria-label="Mes anterior">‹</button>
+        <span>{{ nombreMes() }}</span>
+        <button type="button" class="flecha" (click)="mesSiguiente()" aria-label="Mes siguiente">›</button>
+      </div>
+
+      <div class="moneda" role="group" aria-label="Moneda">
+        <button type="button" class="activa">USD</button>
+        <!-- Se habilita cuando exista la cotización (ver "Dólar de referencia") -->
+        <button type="button" disabled title="Falta conectar la cotización del dólar">ARS</button>
+      </div>
+
+      <button type="button" class="boton boton--gold" (click)="nuevo()">+ Nuevo movimiento</button>
     </div>
-
-    <div class="icono-header">💰</div>
   </header>
 
+  @if (mensaje()) {
+    <p class="aviso-ok">{{ mensaje() }}</p>
+  }
+  @if (error() && !modalAbierto()) {
+    <p class="aviso-error">{{ error() }}</p>
+  }
 
+  <!-- ===== Resumen del mes ===== -->
   <div class="resumen">
-
-    <div class="tarjeta balance">
-      <div class="tarjeta-top">
-        <span>Balance disponible</span>
-        <span class="icono">💳</span>
-      </div>
-      <h2>{{ balance() | currency:'USD' }}</h2>
-      <small>Ingresos menos gastos</small>
+    <div class="tarjeta tarjeta--navy">
+      <span class="etiqueta">Te queda</span>
+      <strong class="monto" [class.negativo]="balance() < 0">
+        {{ balance() < 0 ? '- ' : '' }}{{ plata(balance()) }}
+      </strong>
+      <small>Meta de ahorro: {{ porcentajeMeta() }}% de {{ plata(metaAhorro) }}</small>
     </div>
 
-    <div class="tarjeta ingreso">
-      <div class="tarjeta-top">
-        <span>Ingresos totales</span>
-        <span class="icono">📈</span>
-      </div>
-      <h2>{{ ingresos() | currency:'USD' }}</h2>
-      <small>Dinero recibido</small>
+    <div class="tarjeta">
+      <span class="etiqueta">Ingresos</span>
+      <strong class="monto verde">{{ plata(ingresos()) }}</strong>
+      <small>{{ cantidadIngresos() }} {{ cantidadIngresos() === 1 ? 'ingreso' : 'ingresos' }}</small>
     </div>
 
-    <div class="tarjeta gasto">
-      <div class="tarjeta-top">
-        <span>Gastos totales</span>
-        <span class="icono">📉</span>
-      </div>
-      <h2>{{ gastos() | currency:'USD' }}</h2>
-      <small>Dinero utilizado</small>
+    <div class="tarjeta">
+      <span class="etiqueta">Gastos</span>
+      <strong class="monto rojo">{{ plata(gastos()) }}</strong>
+      <small>{{ porcentajeGastado() }}% de lo que ganaste</small>
     </div>
-
   </div>
 
-  <!-- GRÁFICOS -->
-  <div class="graficos">
+  <div class="cuerpo">
 
-    <div class="grafico">
-      <h2>Ingresos vs. gastos</h2>
-      <p class="descripcion">Comparación de tu actividad financiera</p>
-
-      <div class="comparacion">
-
-        <div class="dato-grafico">
-          <div class="dato-titulo">
-            <span>Ingresos</span>
-            <strong class="texto-verde">
-              {{ ingresos() | currency:'USD' }}
-            </strong>
-          </div>
-
-          <div class="barra-fondo">
-            <div class="barra verde"
-                 [style.width.%]="porcentajeIngresos()">
-            </div>
-          </div>
+    <!-- ===== Movimientos ===== -->
+    <div class="card movimientos">
+      <div class="movimientos-cabecera">
+        <h2 class="display">Movimientos</h2>
+        <div class="filtros">
+          <button type="button" [class.activo]="filtro() === 'TODOS'" (click)="filtro.set('TODOS')">Todos</button>
+          <button type="button" [class.activo]="filtro() === 'INGRESO'" (click)="filtro.set('INGRESO')">Ingresos</button>
+          <button type="button" [class.activo]="filtro() === 'GASTO'" (click)="filtro.set('GASTO')">Gastos</button>
         </div>
-
-        <div class="dato-grafico">
-          <div class="dato-titulo">
-            <span>Gastos</span>
-            <strong class="texto-rojo">
-              {{ gastos() | currency:'USD' }}
-            </strong>
-          </div>
-
-          <div class="barra-fondo">
-            <div class="barra rojo"
-                 [style.width.%]="porcentajeGastos()">
-            </div>
-          </div>
-        </div>
-
       </div>
-    </div>
 
-    <div class="grafico">
-      <h2>Gastos por categoría</h2>
-      <p class="descripcion">Distribución de tus gastos registrados</p>
-
-      @if (gastosPorCategoria().length === 0) {
-        <p class="sin-datos">Todavía no hay gastos para mostrar.</p>
+      @if (cargando()) {
+        <p class="vacio">Cargando movimientos...</p>
       } @else {
+        @for (g of grupos(); track g.fecha) {
+          <div class="dia">
+            <span>{{ etiquetaDia(g.fecha) }}</span>
+            <span>{{ g.neto >= 0 ? '+' : '−' }} {{ plata(g.neto) }}</span>
+          </div>
 
-        @for (categoria of gastosPorCategoria(); track categoria.categoria) {
+          @for (m of g.movimientos; track m.id) {
+            <div class="movimiento">
+              <span class="icono">
+                @switch (icono(m)) {
+                  @case ('plata') {
+                    <svg viewBox="0 0 24 24"><path d="M12 3v18M16 7.5c0-1.7-1.8-3-4-3s-4 1.3-4 3 1.8 2.6 4 3 4 1.3 4 3-1.8 3-4 3-4-1.3-4-3"/></svg>
+                  }
+                  @case ('comida') {
+                    <svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11M16 3v18"/></svg>
+                  }
+                  @case ('bus') {
+                    <svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="13" rx="1"/><path d="M5 11h14M8 17v3M16 17v3"/></svg>
+                  }
+                  @case ('casa') {
+                    <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z M10 20v-5h4v5"/></svg>
+                  }
+                  @default {
+                    <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14"/><path d="M9 12h6"/></svg>
+                  }
+                }
+              </span>
 
-          <div class="categoria-grafico">
+              <div class="detalle">
+                <strong>{{ m.description }}</strong>
+                <span>{{ textoCategoria(m.category) }}</span>
+              </div>
 
-            <div class="dato-titulo">
-              <span>{{ categoria.categoria }}</span>
-              <strong>{{ categoria.monto | currency:'USD' }}</strong>
-            </div>
+              <span class="importe" [class.verde]="m.type === 'INGRESO'" [class.rojo]="m.type === 'GASTO'">
+                {{ m.type === 'INGRESO' ? '+' : '−' }} {{ plata(m.cost) }}
+              </span>
 
-            <div class="barra-fondo">
-              <div class="barra azul"
-                   [style.width.%]="categoria.porcentaje">
+              <div class="menu-wrap">
+                <button type="button" class="puntos" aria-label="Opciones" (click)="alternarMenu(m.id)">⋯</button>
+                @if (menuId() === m.id) {
+                  <div class="menu">
+                    @if (confirmandoId() === m.id) {
+                      <span class="confirmar">¿Eliminar este movimiento?</span>
+                      <div class="menu-botones">
+                        <button type="button" class="boton boton--chico boton--peligro" (click)="eliminar(m)">Sí</button>
+                        <button type="button" class="boton boton--chico boton--borde" (click)="cancelarEliminar()">No</button>
+                      </div>
+                    } @else {
+                      <button type="button" class="opcion" (click)="editar(m)">Editar</button>
+                      <button type="button" class="opcion opcion--roja" (click)="pedirConfirmacion(m.id)">Eliminar</button>
+                    }
+                  </div>
+                }
               </div>
             </div>
-
-          </div>
-
-        }
-
-      }
-    </div>
-
-  </div>
-
-  
-  <div class="formulario">
-
-    <div class="seccion-titulo">
-      <div>
-        <h2>{{ editandoId() === null ? 'Registrar movimiento' : 'Editar movimiento' }}</h2>
-        <p>Agregá un nuevo ingreso o gasto a tu economía.</p>
-      </div>
-    </div>
-
-    @if (mensaje()) {
-      <p class="exito">{{ mensaje() }}</p>
-    }
-    @if (error()) {
-      <p class="error">{{ error() }}</p>
-    }
-
-    <form [formGroup]="formulario" (ngSubmit)="registrar()">
-
-      <div class="campo">
-        <label>Tipo de movimiento</label>
-        <select formControlName="type" (change)="cambiarTipo()">
-          <option value="INGRESO">Ingreso</option>
-          <option value="GASTO">Gasto</option>
-        </select>
-      </div>
-
-      <div class="campo">
-        <label>Descripción</label>
-        <input type="text"   formControlName="description" placeholder="Descripcion del movimiento">
-      </div>
-
-      <div class="campo">
-        <label>Monto (USD)</label>
-        <input type="number"
-               formControlName="cost"
-               placeholder="Ej: 500">
-      </div>
-
-      <div class="campo">
-        <label>Fecha</label>
-        <input type="date" formControlName="date">
-      </div>
-
-      <div class="campo">
-        <label>Categoría</label>
-        <select formControlName="category">
-          @for (c of categorias(); track c.valor) {
-            <option [value]="c.valor">{{ c.texto }}</option>
           }
-        </select>
-      </div>
-
-      
-
-      <div class="botones-form">
-        <button type="submit" class="btn-registrar" [disabled]="guardando()">
-          {{ editandoId() === null ? '+ Registrar movimiento' : 'Guardar cambios' }}
-        </button>
-        @if (editandoId() !== null) {
-          <button type="button" class="btn-cancelar" (click)="cancelarEdicion()">Cancelar</button>
+        } @empty {
+          <p class="vacio">No hay movimientos en {{ nombreMes() }}.</p>
         }
-      </div>
-
-    </form>
-
-  </div>
-
-  <!-- HISTORIAL -->
-  <div class="historial">
-
-    <div class="seccion-titulo">
-      <div>
-        <h2>Historial de movimientos</h2>
-        <p>Consultá todos tus ingresos y gastos.</p>
-      </div>
+      }
     </div>
 
-    @if (cargando()) {
-      <p class="estado">Cargando movimientos...</p>
-    } @else if (movimientos().length === 0) {
-      <p class="estado">Todavía no tenés movimientos registrados.</p>
-    } @else {
-
-      @for (movimiento of movimientos(); track movimiento.id) {
-
-        <div class="movimiento">
-
-          <div class="movimiento-info">
-            <div class="movimiento-icono">
-              {{ movimiento.type === 'INGRESO' ? '💵' : '🛒' }}
+    <!-- ===== Columna derecha ===== -->
+    <aside class="lateral">
+      <div class="card presupuesto">
+        <h2 class="display">Presupuesto del mes</h2>
+        @for (p of presupuesto(); track p.texto) {
+          <div class="categoria">
+            <div class="categoria-fila">
+              <span>{{ p.texto }}</span>
+              <span class="mono">${{ p.gastado | number:'1.0-0' }} / ${{ p.limite }}</span>
             </div>
-
-            <div>
-              <h3>{{ movimiento.description }}</h3>
-              <p>{{ fecha(movimiento.date) }} · {{ textoCategoria(movimiento.category) }}</p>
+            <div class="barra" [class.pasada]="p.exceso > 0">
+              <span [style.width.%]="p.porcentaje"></span>
             </div>
+            @if (p.exceso > 0) {
+              <small class="exceso">Te pasaste {{ plata(p.exceso) }}</small>
+            }
           </div>
+        }
+        <small class="nota">Límites de ejemplo: todavía no se pueden configurar.</small>
+      </div>
 
-          <div class="movimiento-derecha">
-            <strong
-              [class.positivo]="movimiento.type === 'INGRESO'"
-              [class.negativo]="movimiento.type === 'GASTO'">
-
-              {{ movimiento.type === 'INGRESO' ? '+' : '-' }}
-              {{ movimiento.cost | currency:'USD' }}
-
-            </strong>
-
-            <div class="movimiento-acciones">
-              @if (confirmandoId() === movimiento.id) {
-                <span class="confirmar">¿Eliminar?</span>
-                <button class="btn-mini peligro" (click)="eliminar(movimiento)">Sí</button>
-                <button class="btn-mini" (click)="cancelarEliminar()">No</button>
-              } @else {
-                <button class="btn-mini" (click)="editar(movimiento)">Editar</button>
-                <button class="btn-mini peligro" (click)="pedirConfirmacion(movimiento.id)">Eliminar</button>
-              }
-            </div>
-          </div>
-
-        </div>
-
-      }
-
-    }
-
+      <div class="card dolar">
+        <span class="etiqueta">Dólar de referencia</span>
+        <strong>US$ 1 = ARS<br>[COTIZACIÓN]</strong>
+        <small>Actualizado [FECHA] · fuente [API]</small>
+      </div>
+    </aside>
   </div>
 
+  <!-- ===== Modal: nuevo / editar movimiento ===== -->
+  @if (modalAbierto()) {
+    <div class="fondo-modal" (click)="cerrarModal()">
+      <div class="card modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+        <h2 class="display">{{ editandoId() === null ? 'Nuevo movimiento' : 'Editar movimiento' }}</h2>
+
+        @if (error()) {
+          <p class="aviso-error">{{ error() }}</p>
+        }
+
+        <form [formGroup]="formulario" (ngSubmit)="registrar()">
+          <div class="tipo" role="group" aria-label="Tipo de movimiento">
+            <button type="button" [class.activo]="tipo() === 'GASTO'" (click)="cambiarTipo('GASTO')">Gasto</button>
+            <button type="button" [class.activo]="tipo() === 'INGRESO'" (click)="cambiarTipo('INGRESO')">Ingreso</button>
+          </div>
+
+          <label>
+            Descripción
+            <input class="campo-input" type="text" formControlName="description" maxlength="255"
+                   placeholder="Ej: Supermercado, Paycheck semana 3">
+          </label>
+
+          <div class="dos">
+            <label>
+              Monto (USD)
+              <input class="campo-input" type="number" step="0.01" formControlName="cost" placeholder="Ej: 50">
+            </label>
+            <label>
+              Fecha
+              <input class="campo-input" type="date" formControlName="date">
+            </label>
+          </div>
+
+          <label>
+            Categoría
+            <select class="campo-input" formControlName="category">
+              @for (c of categorias(); track c.valor) {
+                <option [value]="c.valor">{{ c.texto }}</option>
+              }
+            </select>
+          </label>
+
+          @if (formulario.invalid && formulario.touched) {
+            <p class="aviso-error">Completá todos los campos. El monto tiene que ser mayor a 0.</p>
+          }
+
+          <div class="modal-botones">
+            <button type="button" class="boton boton--borde" (click)="cerrarModal()">Cancelar</button>
+            <button type="submit" class="boton" [disabled]="guardando()">
+              {{ guardando() ? 'Guardando...' : (editandoId() === null ? 'Registrar' : 'Guardar cambios') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
 </section>

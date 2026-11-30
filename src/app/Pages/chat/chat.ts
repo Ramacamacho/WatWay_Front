@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, OnDestroy, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -45,6 +45,11 @@ export class Chat implements OnInit, OnDestroy {
   textoEdicion = '';
   // Id del mensaje al que se le pide confirmación para borrar
   borrandoId = signal<number | null>(null);
+  // Menú "⋯" abierto sobre un mensaje, y menú "⋮" del encabezado
+  menuMensajeId = signal<number | null>(null);
+  menuCabecera = signal(false);
+  // Panel con los datos del otro usuario ("Ver perfil")
+  verPerfil = signal(false);
 
   private intervalo?: ReturnType<typeof setInterval>;
   // Mientras se muestra un aviso, el polling no lo borra
@@ -107,6 +112,9 @@ export class Chat implements OnInit, OnDestroy {
     this.texto = '';
     this.cancelarEdicion();
     this.borrandoId.set(null);
+    this.menuMensajeId.set(null);
+    this.menuCabecera.set(false);
+    this.verPerfil.set(false);
     this.error.set('');
     this.cargarMensajes();
   }
@@ -156,7 +164,13 @@ export class Chat implements OnInit, OnDestroy {
     });
   }
 
+  // El mismo cuadro de abajo sirve para escribir y para editar
   enviar() {
+    const editando = this.mensajeEditando();
+    if (editando) {
+      this.guardarEdicion(editando);
+      return;
+    }
     const contenido = this.texto.trim();
     if (!contenido || this.enviando()) return;
 
@@ -181,6 +195,7 @@ export class Chat implements OnInit, OnDestroy {
   empezarEdicion(m: Mensaje) {
     if (!m.puedeModificar) return;
     this.borrandoId.set(null);
+    this.menuMensajeId.set(null);
     this.editandoId.set(m.id);
     this.textoEdicion = m.contenido ?? '';
   }
@@ -188,6 +203,12 @@ export class Chat implements OnInit, OnDestroy {
   cancelarEdicion() {
     this.editandoId.set(null);
     this.textoEdicion = '';
+  }
+
+  // Mensaje que se está editando (o null)
+  mensajeEditando(): Mensaje | null {
+    const id = this.editandoId();
+    return id === null ? null : this.mensajes().find((x) => x.id === id) ?? null;
   }
 
   guardarEdicion(m: Mensaje) {
@@ -217,6 +238,7 @@ export class Chat implements OnInit, OnDestroy {
   }
 
   borrar(m: Mensaje) {
+    this.menuMensajeId.set(null);
     this.chatService.eliminarMensaje(m.id).subscribe({
       // No desaparece: queda como "Mensaje eliminado"
       next: () => {
@@ -250,6 +272,42 @@ export class Chat implements OnInit, OnDestroy {
       return m.emisorId === this.otroUsuarioId() ? m.emisorNombre : m.receptorNombre;
     }
     return this.nombre();
+  }
+
+  // ---------- Menús ----------
+  alternarMenuMensaje(id: number) {
+    this.menuMensajeId.update((actual) => (actual === id ? null : id));
+    this.borrandoId.set(null);
+  }
+
+  // Datos del match con el que estoy chateando (puesto, ciudad, descripción)
+  matchActual = computed(() => this.matches().find((x) => x.id === this.otroUsuarioId()) ?? null);
+
+  // Agrupa los mensajes por día para mostrar los separadores "AYER", "HOY", etc.
+  grupos = computed(() => {
+    const resultado: { dia: string; mensajes: Mensaje[] }[] = [];
+    for (const m of this.mensajes()) {
+      const dia = this.etiquetaDia(m.fechaEnvio);
+      const ultimo = resultado[resultado.length - 1];
+      if (ultimo && ultimo.dia === dia) ultimo.mensajes.push(m);
+      else resultado.push({ dia, mensajes: [m] });
+    }
+    return resultado;
+  });
+
+  private etiquetaDia(fecha: string): string {
+    const d = new Date(fecha);
+    const hoy = new Date();
+    const inicio = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const diferencia = Math.round((inicio(hoy) - inicio(d)) / 86_400_000);
+    if (diferencia === 0) return 'Hoy';
+    if (diferencia === 1) return 'Ayer';
+    if (diferencia < 7) return d.toLocaleDateString('es-AR', { weekday: 'long' });
+    return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+
+  inicial(texto: string): string {
+    return (texto || '?').trim().charAt(0).toUpperCase();
   }
 
   // Muestra un aviso durante 4 segundos
