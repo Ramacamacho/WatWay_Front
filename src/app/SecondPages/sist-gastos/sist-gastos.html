@@ -37,7 +37,11 @@
       <strong class="monto" [class.negativo]="balance() < 0">
         {{ balance() < 0 ? '- ' : '' }}{{ plata(balance()) }}
       </strong>
-      <small>Meta de ahorro: {{ porcentajeMeta() }}% de {{ plata(metaAhorro) }}</small>
+      @if (metaAhorro() > 0) {
+        <small>Meta de ahorro: {{ porcentajeMeta() }}% de {{ plata(metaAhorro()) }}</small>
+      } @else {
+        <small>Sin meta de ahorro</small>
+      }
     </div>
 
     <div class="tarjeta">
@@ -134,22 +138,70 @@
     <!-- ===== Columna derecha ===== -->
     <aside class="lateral">
       <div class="card presupuesto">
-        <h2 class="display">Presupuesto del mes</h2>
-        @for (p of presupuesto(); track p.texto) {
-          <div class="categoria">
-            <div class="categoria-fila">
-              <span>{{ p.texto }}</span>
-              <span class="mono">{{ plata(p.gastado) }} / {{ plata(p.limite) }}</span>
-            </div>
-            <div class="barra" [class.pasada]="p.exceso > 0">
-              <span [style.width.%]="p.porcentaje"></span>
-            </div>
-            @if (p.exceso > 0) {
-              <small class="exceso">Te pasaste {{ plata(p.exceso) }}</small>
+        <div class="presupuesto-cabecera">
+          <h2 class="display">Presupuesto del mes</h2>
+          @if (!editandoPresupuesto()) {
+            <button type="button" class="link-editar" (click)="editarPresupuesto()">Editar</button>
+          }
+        </div>
+
+        @if (editandoPresupuesto()) {
+          <form class="form-presupuesto" (ngSubmit)="guardarPresupuesto()">
+            @for (c of categoriasPresupuesto; track c) {
+              <label>
+                <span>{{ textoCategoria(c) }}</span>
+                <span class="input-monto">US$
+                  <input type="text" inputmode="decimal" [name]="'lim-' + c" [(ngModel)]="borrador[c]" maxlength="11" />
+                </span>
+              </label>
             }
-          </div>
+            <label>
+              <span>Meta de ahorro</span>
+              <span class="input-monto">US$
+                <input type="text" inputmode="decimal" name="meta" [(ngModel)]="borradorMeta" maxlength="11" />
+              </span>
+            </label>
+            <small class="nota">Poné 0 si no querés límite en esa categoría.</small>
+            @if (errorPresupuesto()) {
+              <p class="aviso-error">{{ errorPresupuesto() }}</p>
+            }
+            <div class="presupuesto-botones">
+              <button type="button" class="link-editar" (click)="usarValoresBase()">Usar valores de base</button>
+              <div>
+                <button type="button" class="boton boton--borde boton--chico" (click)="cancelarPresupuesto()">Cancelar</button>
+                <button type="submit" class="boton boton--chico" [disabled]="guardandoPresupuesto()">
+                  {{ guardandoPresupuesto() ? 'Guardando...' : 'Guardar' }}
+                </button>
+              </div>
+            </div>
+          </form>
+        } @else {
+          @for (p of presupuesto(); track p.texto) {
+            <div class="categoria">
+              <div class="categoria-fila">
+                <span>{{ p.texto }}</span>
+                @if (p.limite > 0) {
+                  <span class="mono">{{ plata(p.gastado) }} / {{ plata(p.limite) }}</span>
+                } @else {
+                  <span class="mono">{{ plata(p.gastado) }} · sin límite</span>
+                }
+              </div>
+              @if (p.limite > 0) {
+                <div class="barra" [class.pasada]="p.exceso > 0">
+                  <span [style.width.%]="p.porcentaje"></span>
+                </div>
+              }
+              @if (p.exceso > 0) {
+                <small class="exceso">Te pasaste {{ plata(p.exceso) }}</small>
+              }
+            </div>
+          }
+          @if (errorPresupuesto()) {
+            <small class="nota rojo">{{ errorPresupuesto() }}</small>
+          } @else if (!presupuestoGuardado().personalizado) {
+            <small class="nota">Valores de base: tocá Editar para ajustarlos a vos.</small>
+          }
         }
-        <small class="nota">Límites de ejemplo: todavía no se pueden configurar.</small>
       </div>
 
       <div class="card dolar">

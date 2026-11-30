@@ -224,7 +224,59 @@
 .lateral { display: flex; flex-direction: column; gap: 18px; }
 
 .presupuesto { padding: 16px 18px; }
-.presupuesto h2 { font-size: 1.15rem; margin-bottom: 12px; }
+.presupuesto h2 { font-size: 1.15rem; }
+.presupuesto-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+.link-editar {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.link-editar:hover { color: var(--gold); }
+.presupuesto .rojo { color: var(--red); }
+
+.form-presupuesto { display: flex; flex-direction: column; gap: 10px; }
+.form-presupuesto label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+}
+.input-monto {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+}
+.input-monto input {
+  width: 84px;
+  padding: 5px 6px;
+  border: 1.5px solid var(--navy);
+  background: #fff;
+  font-family: var(--f-mono);
+  font-size: 0.8rem;
+  text-align: right;
+}
+.input-monto input:focus { outline: 2px solid var(--gold); }
+.presupuesto-botones {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.presupuesto-botones div { display: flex; gap: 6px; }
 
 .categoria { margin-bottom: 12px; }
 .categoria-fila {

@@ -1,10 +1,12 @@
 import { Component, HostListener, computed, inject, OnInit, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Movimiento, TipoMovimiento } from '../../Models/movimiento';
 import { MovimientoService } from '../../Servicios/movimiento-service';
 import { CotizacionService } from '../../Servicios/cotizacion-service';
 import { Cotizacion, TipoDolar } from '../../Models/cotizacion';
+import { PresupuestoService } from '../../Servicios/presupuesto-service';
+import { Presupuesto } from '../../Models/presupuesto';
 
 interface Categoria {
   valor: string;
@@ -13,15 +15,12 @@ interface Categoria {
 
 type Filtro = 'TODOS' | 'INGRESO' | 'GASTO';
 
-// ⚠ Valores de EJEMPLO: el back todavía no guarda presupuestos ni metas.
-// Cuando exista ese endpoint, estos números se reemplazan por los del usuario.
-const PRESUPUESTO_EJEMPLO: Record<string, number> = {
-  CASA: 600,
-  COMIDA: 300,
-  TRANSPORTE: 460,
-  SALIDAS: 150,
-};
-const META_AHORRO_EJEMPLO = 2500;
+// Categorías que se muestran en "Presupuesto del mes" (en este orden)
+const CATEGORIAS_PRESUPUESTO = ['CASA', 'COMIDA', 'TRANSPORTE', 'SALIDAS'];
+// Valores de base, los mismos que devuelve el back a quien nunca lo guardó.
+// Se usan también si el back no responde, para que la pantalla no quede vacía.
+const LIMITES_BASE: Record<string, number> = { CASA: 600, COMIDA: 300, TRANSPORTE: 460, SALIDAS: 150 };
+const META_BASE = 2500;
 
 const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -29,7 +28,7 @@ const MESES = [
 ];
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, FormsModule],
   selector: 'app-sist-gastos',
   styleUrl: './sist-gastos.css',
   templateUrl: './sist-gastos.html',
@@ -38,6 +37,7 @@ export class SistGastos implements OnInit {
   private fb = inject(FormBuilder);
   private movimientoService = inject(MovimientoService);
   private cotizacionService = inject(CotizacionService);
+  private presupuestoService = inject(PresupuestoService);
 
   // Cada tipo de movimiento tiene sus propias categorías
   readonly categoriasGasto: Categoria[] = [
@@ -96,7 +96,88 @@ export class SistGastos implements OnInit {
   ngOnInit(): void {
     this.cargar();
     this.cargarCotizacion();
+    this.cargarPresupuesto();
   }
+
+  // ---------- Presupuesto editable ----------
+  presupuestoGuardado = signal<Presupuesto>({ limites: { ...LIMITES_BASE }, metaAhorro: META_BASE, personalizado: false });
+  editandoPresupuesto = signal(false);
+  guardandoPresupuesto = signal(false);
+  errorPresupuesto = signal('');
+  // Lo que se está escribiendo en el formulario (como texto, para validarlo antes de mandar)
+  borrador: Record<string, string> = {};
+  borradorMeta = '';
+
+  cargarPresupuesto(): void {
+    this.presupuestoService.obtener().subscribe({
+      next: (p) => this.presupuestoGuardado.set(p),
+      // Si falla, quedan los valores de base
+      error: () => this.errorPresupuesto.set('No se pudo cargar tu presupuesto: se muestran los valores de base.'),
+    });
+  }
+
+  editarPresupuesto(): void {
+    const p = this.presupuestoGuardado();
+    this.borrador = Object.fromEntries(
+      CATEGORIAS_PRESUPUESTO.map((c) => [c, String(p.limites[c] ?? 0)])
+    );
+    this.borradorMeta = String(p.metaAhorro);
+    this.errorPresupuesto.set('');
+    this.editandoPresupuesto.set(true);
+  }
+
+  cancelarPresupuesto(): void {
+    this.editandoPresupuesto.set(false);
+    this.errorPresupuesto.set('');
+  }
+
+  // Vuelve a poner en el formulario los valores de base (hay que tocar Guardar)
+  usarValoresBase(): void {
+    this.borrador = Object.fromEntries(CATEGORIAS_PRESUPUESTO.map((c) => [c, String(LIMITES_BASE[c])]));
+    this.borradorMeta = String(META_BASE);
+  }
+
+  // Número válido: 0 a 10.000.000 con hasta 2 decimales (lo mismo que valida el back)
+  private montoValido(texto: string): number | null {
+    const limpio = (texto ?? '').toString().trim().replace(',', '.');
+    if (!/^\d{1,8}(\.\d{1,2})?$/.test(limpio)) return null;
+    const n = Number(limpio);
+    return n <= 10000000 ? n : null;
+  }
+
+  guardarPresupuesto(): void {
+    const limites: Record<string, number> = {};
+    for (const c of CATEGORIAS_PRESUPUESTO) {
+      const n = this.montoValido(this.borrador[c]);
+      if (n === null) {
+        this.errorPresupuesto.set(`Revisá ${this.textoCategoria(c)}: poné un número de 0 a 10.000.000, con hasta 2 decimales.`);
+        return;
+      }
+      limites[c] = n;
+    }
+    const meta = this.montoValido(this.borradorMeta);
+    if (meta === null) {
+      this.errorPresupuesto.set('Revisá la meta de ahorro: poné un número de 0 a 10.000.000, con hasta 2 decimales.');
+      return;
+    }
+    if (this.guardandoPresupuesto()) return;
+
+    this.guardandoPresupuesto.set(true);
+    this.errorPresupuesto.set('');
+    this.presupuestoService.guardar({ limites, metaAhorro: meta }).subscribe({
+      next: (p) => {
+        this.presupuestoGuardado.set(p);
+        this.guardandoPresupuesto.set(false);
+        this.editandoPresupuesto.set(false);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.guardandoPresupuesto.set(false);
+        this.errorPresupuesto.set(err.error?.error || 'No se pudo guardar el presupuesto.');
+      },
+    });
+  }
+
+  readonly categoriasPresupuesto = CATEGORIAS_PRESUPUESTO;
 
   cargarCotizacion(): void {
     this.cargandoCotizacion.set(true);
@@ -336,9 +417,9 @@ export class SistGastos implements OnInit {
     return `${this.porcentajeGastado()}% de lo que ganaste`;
   });
 
-  readonly metaAhorro = META_AHORRO_EJEMPLO;
+  metaAhorro = computed(() => Number(this.presupuestoGuardado().metaAhorro));
   porcentajeMeta = computed(() =>
-    Math.max(0, Math.round((this.balance() / this.metaAhorro) * 100))
+    this.metaAhorro() > 0 ? Math.max(0, Math.round((this.balance() / this.metaAhorro()) * 100)) : 0
   );
 
   // ---------- Lista agrupada por día ----------
@@ -362,10 +443,12 @@ export class SistGastos implements OnInit {
     return grupos;
   });
 
-  // ---------- Presupuesto (valores de ejemplo) ----------
+  // ---------- Presupuesto: gastado vs. límite de cada categoría ----------
 
-  presupuesto = computed(() =>
-    Object.entries(PRESUPUESTO_EJEMPLO).map(([categoria, limite]) => {
+  presupuesto = computed(() => {
+    const limites = this.presupuestoGuardado().limites;
+    return CATEGORIAS_PRESUPUESTO.map((categoria) => {
+      const limite = Number(limites[categoria] ?? 0);
       const gastado = this.sumar(
         this.delMes().filter((m) => m.type === 'GASTO' && m.category === categoria)
       );
@@ -373,11 +456,12 @@ export class SistGastos implements OnInit {
         texto: this.textoCategoria(categoria),
         gastado,
         limite,
-        porcentaje: Math.min(100, (gastado / limite) * 100),
-        exceso: Math.max(0, gastado - limite),
+        // Límite 0 = sin límite: no hay barra ni "te pasaste"
+        porcentaje: limite > 0 ? Math.min(100, (gastado / limite) * 100) : 0,
+        exceso: limite > 0 ? Math.max(0, gastado - limite) : 0,
       };
-    })
-  );
+    });
+  });
 
   // ---------- Formatos ----------
 
