@@ -27,7 +27,7 @@ export class Foro implements OnInit {
 
   vista = signal<Vista>('mapa');
   mapa = signal<MapaUsa | null>(null);
-  estados = signal<EstadoForo[]>([]);       // datos del back (empleadores, cantidad de temas)
+  estados = signal<EstadoForo[]>([]);       // datos del back (cantidad de temas)
   hover = signal<EstadoDibujo | null>(null); // estado bajo el mouse
   seleccionado = signal<string | null>(null);
 
@@ -80,10 +80,6 @@ export class Foro implements OnInit {
 
   cantidadTemas(codigo: string): number {
     return this.porCodigo().get(codigo)?.cantidadTemas ?? 0;
-  }
-
-  tieneEmpleadores(codigo: string): boolean {
-    return this.porCodigo().get(codigo)?.tieneEmpleadores ?? false;
   }
 
   // Ancho del cartel con el nombre (aprox. 9px por letra)

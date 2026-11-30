@@ -7,7 +7,6 @@ export interface EstadoForo {
   codigo: string;
   nombre: string;
   region: string;
-  tieneEmpleadores: boolean;
   cantidadTemas: number;
 }
 

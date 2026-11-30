@@ -159,20 +159,12 @@ h2 {
   font-size: 0.75rem;
 }
 
-.chip-empleadores,
 .chip-faq {
   display: inline-block;
   padding: 2px 9px;
   border-radius: 20px;
   font-size: 0.72rem;
   white-space: nowrap;
-}
-
-.chip-empleadores {
-  margin-top: 6px;
-  background: #e4f2fb;
-  border: 1px solid #a9d3ef;
-  color: #1a5f96;
 }
 
 .chip-faq {

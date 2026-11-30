@@ -53,9 +53,6 @@
             <div>
               <h2>Foro de {{ e.nombre }}</h2>
               <p class="meta">{{ e.region }} · {{ temas().length }} temas · color: {{ e.motivo }}</p>
-              @if (tieneEmpleadores(e.codigo)) {
-                <span class="chip-empleadores">💼 La agencia tiene empleadores acá</span>
-              }
             </div>
           </div>
           @if (formAbierto() !== 'estado') {

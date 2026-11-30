@@ -67,12 +67,4 @@ export class ForoService {
   eliminarRespuesta(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/respuestas/${id}`);
   }
-
-  // ---------- Admin ----------
-  marcarEmpleadores(codigo: string, tieneEmpleadores: boolean): Observable<EstadoForo> {
-    return this.http.put<EstadoForo>(
-      `http://localhost:8080/admin/estados/${codigo}/empleadores`,
-      { tieneEmpleadores },
-    );
-  }
 }
