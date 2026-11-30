@@ -4,6 +4,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { DecimalPipe } from '@angular/common';
 import { Movimiento, TipoMovimiento } from '../../Models/movimiento';
 import { MovimientoService } from '../../Servicios/movimiento-service';
+import { CotizacionService } from '../../Servicios/cotizacion-service';
+import { Cotizacion, TipoDolar } from '../../Models/cotizacion';
 
 interface Categoria {
   valor: string;
@@ -36,6 +38,7 @@ const MESES = [
 export class SistGastos implements OnInit {
   private fb = inject(FormBuilder);
   private movimientoService = inject(MovimientoService);
+  private cotizacionService = inject(CotizacionService);
 
   // Cada tipo de movimiento tiene sus propias categorías
   readonly categoriasGasto: Categoria[] = [
@@ -78,8 +81,64 @@ export class SistGastos implements OnInit {
 
   categorias = computed(() => (this.tipo() === 'GASTO' ? this.categoriasGasto : this.categoriasIngreso));
 
+  // ---------- Cotización del dólar ----------
+  readonly tiposDolar: { valor: TipoDolar; texto: string }[] = [
+    { valor: 'OFICIAL', texto: 'Oficial' },
+    { valor: 'BLUE', texto: 'Blue' },
+    { valor: 'BOLSA', texto: 'MEP' },
+  ];
+  tipoDolar = signal<TipoDolar>('BLUE');
+  cotizacion = signal<Cotizacion | null>(null);
+  cargandoCotizacion = signal(false);
+  errorCotizacion = signal('');
+  // En qué moneda se muestran los montos
+  moneda = signal<'USD' | 'ARS'>('USD');
+
   ngOnInit(): void {
     this.cargar();
+    this.cargarCotizacion();
+  }
+
+  cargarCotizacion(): void {
+    this.cargandoCotizacion.set(true);
+    this.errorCotizacion.set('');
+    this.cotizacionService.obtener(this.tipoDolar()).subscribe({
+      next: (c) => {
+        this.cotizacion.set(c);
+        this.cargandoCotizacion.set(false);
+      },
+      error: () => {
+        this.cotizacion.set(null);
+        this.cargandoCotizacion.set(false);
+        this.errorCotizacion.set('No se pudo obtener la cotización. Probá de nuevo más tarde.');
+        // Sin cotización no se puede mostrar en pesos
+        this.moneda.set('USD');
+      },
+    });
+  }
+
+  cambiarTipoDolar(tipo: TipoDolar): void {
+    if (tipo === this.tipoDolar()) return;
+    this.tipoDolar.set(tipo);
+    this.cargarCotizacion();
+  }
+
+  cambiarMoneda(moneda: 'USD' | 'ARS'): void {
+    if (moneda === 'ARS' && !this.cotizacion()) return;
+    this.moneda.set(moneda);
+  }
+
+  // "2026-11-29T15:00:00.000Z" -> "29/11 12:00" (hora de Argentina)
+  fechaCotizacion(): string {
+    const valor = this.cotizacion()?.fechaActualizacion;
+    if (!valor) return '';
+    const d = new Date(valor);
+    if (isNaN(d.getTime())) return valor;
+    return d.toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  }
+
+  pesos(valor: number): string {
+    return '$ ' + valor.toLocaleString('es-AR', { maximumFractionDigits: 2 });
   }
 
   // READ: trae los movimientos del usuario desde el back
@@ -293,8 +352,13 @@ export class SistGastos implements OnInit {
 
   // ---------- Formatos ----------
 
-  // 1400 -> "US$ 1,400"
+  // 1400 -> "US$ 1,400". En pesos se usa el precio de COMPRA:
+  // es lo que te pagan si vendés tus dólares.
   plata(valor: number): string {
+    const c = this.cotizacion();
+    if (this.moneda() === 'ARS' && c) {
+      return 'AR$ ' + Math.abs(valor * c.compra).toLocaleString('es-AR', { maximumFractionDigits: 0 });
+    }
     return 'US$ ' + Math.abs(valor).toLocaleString('en-US', { maximumFractionDigits: 2 });
   }
 

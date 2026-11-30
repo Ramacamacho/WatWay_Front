@@ -12,9 +12,11 @@
       </div>
 
       <div class="moneda" role="group" aria-label="Moneda">
-        <button type="button" class="activa">USD</button>
-        <!-- Se habilita cuando exista la cotización (ver "Dólar de referencia") -->
-        <button type="button" disabled title="Falta conectar la cotización del dólar">ARS</button>
+        <button type="button" [class.activa]="moneda() === 'USD'" (click)="cambiarMoneda('USD')">USD</button>
+        <!-- En pesos solo si hay cotización (ver "Dólar de referencia") -->
+        <button type="button" [class.activa]="moneda() === 'ARS'" [disabled]="!cotizacion()"
+                [title]="cotizacion() ? 'Ver en pesos (dólar ' + cotizacion()!.nombre + ')' : 'Sin cotización disponible'"
+                (click)="cambiarMoneda('ARS')">ARS</button>
       </div>
 
       <button type="button" class="boton boton--gold" (click)="nuevo()">+ Nuevo movimiento</button>
@@ -152,8 +154,21 @@
 
       <div class="card dolar">
         <span class="etiqueta">Dólar de referencia</span>
-        <strong>US$ 1 = ARS<br>[COTIZACIÓN]</strong>
-        <small>Actualizado [FECHA] · fuente [API]</small>
+        <div class="tipos-dolar" role="group" aria-label="Tipo de dólar">
+          @for (t of tiposDolar; track t.valor) {
+            <button type="button" [class.activo]="tipoDolar() === t.valor" (click)="cambiarTipoDolar(t.valor)">{{ t.texto }}</button>
+          }
+        </div>
+        @if (cargandoCotizacion()) {
+          <small>Consultando cotización...</small>
+        } @else if (cotizacion(); as c) {
+          <strong>US$ 1 = ARS<br>{{ pesos(c.compra) }}</strong>
+          <small>Compra {{ pesos(c.compra) }} · Venta {{ pesos(c.venta) }}</small>
+          <small>Actualizado {{ fechaCotizacion() }} · fuente {{ c.fuente }}</small>
+        } @else {
+          <small class="rojo">{{ errorCotizacion() }}</small>
+          <button type="button" class="boton boton--borde boton--chico" (click)="cargarCotizacion()">Reintentar</button>
+        }
       </div>
     </aside>
   </div>
