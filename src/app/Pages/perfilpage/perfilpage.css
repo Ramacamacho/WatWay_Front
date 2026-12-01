@@ -161,6 +161,7 @@
   font-size: clamp(1.8rem, 5vw, 2.5rem);
   line-height: 1;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
   letter-spacing: 0.02em
 }
 
@@ -198,11 +199,14 @@
   font-size: 0.8rem;
   letter-spacing: 0.18em;
   white-space: nowrap;
-  overflow: hidden
+  overflow: hidden;
+  /* Que los <<<< no estiren la página en pantallas chicas: el ancho lo decide la tarjeta, no el texto */
+  contain: inline-size
 }
 
 .mrz-relleno {
-  flex: 1;
+  flex: 1 1 0;
+  width: 0;
   min-width: 1.5em;
   overflow: hidden;
   color: var(--gold-claro)
@@ -234,7 +238,8 @@
   padding-bottom: 0.5rem;
   border-bottom: 1px dashed var(--linea);
   font-weight: 600;
-  white-space: pre-line
+  white-space: pre-line;
+  overflow-wrap: anywhere
 }
 
 .datos dd.vacio {

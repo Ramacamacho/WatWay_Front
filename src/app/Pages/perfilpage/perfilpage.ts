@@ -202,6 +202,19 @@ export class Perfilpage implements OnInit {
     this.confirmacion.set((event.target as HTMLInputElement).value)
   }
 
+  // El back manda {"error": "..."}; como este pedido usa responseType 'text', a veces llega como texto
+  private mensajeDeError(err: HttpErrorResponse): string | null {
+    let cuerpo = err.error
+    if (typeof cuerpo === 'string') {
+      try {
+        cuerpo = JSON.parse(cuerpo)
+      } catch {
+        return null
+      }
+    }
+    return typeof cuerpo?.error === 'string' ? cuerpo.error : null
+  }
+
   cerrarModal() {
     this.modalAbierto.set(false)
   }
@@ -218,7 +231,7 @@ export class Perfilpage implements OnInit {
       },
       error: (err: HttpErrorResponse) => {
         this.eliminando.set(false)
-        this.errorModal.set(err.error?.error ?? 'No se pudo eliminar la cuenta. Intentá de nuevo.')
+        this.errorModal.set(this.mensajeDeError(err) ?? 'No se pudo eliminar la cuenta. Intentá de nuevo.')
       },
     })
   }
