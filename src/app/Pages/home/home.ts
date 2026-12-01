@@ -6,6 +6,8 @@ interface Funcion {
   icono: 'check' | 'plata' | 'chat' | 'mapa';
   titulo: string;
   texto: string;
+  imagen: string; // captura real, en public/capturas
+  alt: string;
 }
 
 interface Pregunta {
@@ -29,21 +31,29 @@ export class Home {
       icono: 'check',
       titulo: 'Checklist por etapas',
       texto: 'Antes de la visa, embajada, antes de viajar y ya en EE.UU. Cada documento con su guía y su vencimiento.',
+      imagen: 'capturas/app-checklist.webp',
+      alt: 'Pantalla del checklist con los documentos agrupados por etapa y su vencimiento',
     },
     {
       icono: 'plata',
       titulo: 'Finanzas en USD y ARS',
       texto: 'Ingresos y gastos por categoría, presupuesto mensual y conversión a pesos.',
+      imagen: 'capturas/app-finanzas.webp',
+      alt: 'Pantalla de finanzas con el saldo del mes, los movimientos y el presupuesto',
     },
     {
       icono: 'chat',
       titulo: 'Match y chat',
       texto: 'Compañeros de viaje y roommates en tu ciudad de destino, con chat en tiempo real.',
+      imagen: 'capturas/app-chat.webp',
+      alt: 'Pantalla del chat con la lista de matches y una conversación',
     },
     {
       icono: 'mapa',
       titulo: 'Foro por estado',
       texto: 'Un mapa de EE.UU. con preguntas y experiencias reales de cada estado.',
+      imagen: 'capturas/app-foro.webp',
+      alt: 'Mapa de EE.UU. del foro, con cada estado de un color',
     },
   ];
 

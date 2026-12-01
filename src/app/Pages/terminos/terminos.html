@@ -1,0 +1,33 @@
+<section class="terminos">
+  <header class="cabecera">
+    <span class="kicker">Legal</span>
+    <h1 class="display titulo">Términos y condiciones</h1>
+    <p class="fecha">Última actualización: {{ actualizacion }}</p>
+  </header>
+
+  <div class="cuerpo">
+    <nav class="indice card" aria-label="Índice">
+      <span class="kicker">Índice</span>
+      <ol>
+        @for (s of secciones; track s.id) {
+          <li><a routerLink="/terminos" [fragment]="s.id">{{ s.titulo }}</a></li>
+        }
+      </ol>
+    </nav>
+
+    <article class="texto card">
+      @for (s of secciones; track s.id; let i = $index) {
+        <section class="seccion" [id]="s.id">
+          <h2 class="display"><span class="numero">{{ i + 1 }}.</span> {{ s.titulo }}</h2>
+          @for (p of s.parrafos; track $index) {
+            <p>{{ p }}</p>
+          }
+        </section>
+      }
+
+      <p class="volver">
+        ¿Tenés dudas? Mirá las <a routerLink="/" fragment="preguntas">preguntas frecuentes</a>.
+      </p>
+    </article>
+  </div>
+</section>

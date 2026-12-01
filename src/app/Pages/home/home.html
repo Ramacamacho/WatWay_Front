@@ -96,25 +96,9 @@
           </span>
           <h3 class="display">{{ f.titulo }}</h3>
           <p>{{ f.texto }}</p>
-          <div class="captura">[Captura real de la app]</div>
+          <img class="captura" [src]="f.imagen" [alt]="f.alt" width="960" height="600" loading="lazy" />
         </article>
       }
-    </div>
-  </div>
-</section>
-
-<!-- ===== AGENCIAS ===== -->
-<section class="bloque bloque--navy" id="agencias">
-  <div class="contenido agencias">
-    <div>
-      <span class="kicker">Para agencias</span>
-      <h2 class="display seccion-titulo">Acompañá a todo tu grupo desde un panel</h2>
-      <p>Mirá el avance del checklist de cada participante, mandá avisos al grupo y publicá
-        preguntas frecuentes.</p>
-    </div>
-    <div class="acciones">
-      <a class="boton boton--gold">Quiero una demo</a>
-      <a class="boton boton--claro">Ver planes</a>
     </div>
   </div>
 </section>
