@@ -192,28 +192,16 @@
 .funcion h3 { font-size: 1rem; margin-bottom: 8px; }
 .funcion p { font-size: 0.78rem; line-height: 1.5; color: var(--navy-2); flex: 1; }
 .captura {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top left;
   margin-top: 14px;
-  height: 92px;
-  border: 1px solid var(--beige);
+  border: var(--borde);
   background: var(--beige);
-  display: grid;
-  place-items: center;
-  font-family: var(--f-mono);
-  font-size: 0.62rem;
-  text-transform: uppercase;
-  color: var(--muted);
 }
-
-/* Agencias */
-.agencias {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 40px;
-}
-.agencias .seccion-titulo { margin-bottom: 14px; max-width: 620px; }
-.agencias p { max-width: 560px; font-size: 0.85rem; line-height: 1.55; opacity: 0.9; }
-.agencias .acciones { flex-shrink: 0; }
 
 /* Preguntas frecuentes */
 .faq { border-top: 2px solid var(--navy); margin-bottom: 56px; }
@@ -254,7 +242,6 @@ details p {
   .hero { grid-template-columns: 1fr; padding-top: 40px; }
   .pasos { grid-template-columns: 1fr; gap: 28px; }
   .funciones { grid-template-columns: 1fr 1fr; }
-  .agencias { flex-direction: column; align-items: flex-start; }
 }
 @media (max-width: 560px) {
   .funciones { grid-template-columns: 1fr; }

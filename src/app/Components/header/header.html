@@ -26,10 +26,9 @@
       </div>
     } @else {
       <div class="links links--publico">
-        <a (click)="irASeccion('como-funciona')">Cómo funciona</a>
-        <a (click)="irASeccion('funciones')">Funciones</a>
-        <a (click)="irASeccion('agencias')">Para agencias</a>
-        <a (click)="irASeccion('preguntas')">Preguntas</a>
+        <a href="/#como-funciona" (click)="$event.preventDefault(); irASeccion('como-funciona')">Cómo funciona</a>
+        <a href="/#funciones" (click)="$event.preventDefault(); irASeccion('funciones')">Funciones</a>
+        <a href="/#preguntas" (click)="$event.preventDefault(); irASeccion('preguntas')">Preguntas</a>
         <a class="subrayado" routerLink="/login">Iniciar sesión</a>
       </div>
       <a class="boton boton--gold" routerLink="/crearcuenta">Crear cuenta gratis</a>

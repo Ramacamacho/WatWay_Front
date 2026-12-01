@@ -1,0 +1,50 @@
+.terminos {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 48px 24px 72px;
+}
+
+.cabecera { margin-bottom: 32px; }
+.titulo { font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1; margin: 6px 0 10px; }
+.fecha { font-family: var(--f-mono); font-size: 0.78rem; color: var(--muted); }
+
+.cuerpo {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+/* Índice: queda fijo al costado mientras se lee */
+.indice {
+  padding: 18px 18px 14px;
+  position: sticky;
+  top: 24px;
+}
+.indice ol { margin: 10px 0 0; padding-left: 20px; }
+.indice li { margin-bottom: 8px; font-size: 0.82rem; line-height: 1.35; }
+.indice a { color: var(--navy); text-decoration: none; cursor: pointer; }
+.indice a:hover { color: var(--gold); text-decoration: underline; }
+
+.texto { padding: 28px 32px; }
+
+.seccion { padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px dashed var(--beige); scroll-margin-top: 24px; }
+.seccion:last-of-type { border-bottom: none; }
+.seccion h2 { font-size: 1.35rem; margin: 0 0 12px; }
+.numero { color: var(--gold); }
+.seccion p {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--navy-2);
+  margin: 0 0 10px;
+  overflow-wrap: break-word;
+}
+
+.volver { font-size: 0.85rem; color: var(--muted); margin: 8px 0 0; }
+.volver a { color: var(--navy); font-weight: 600; }
+
+@media (max-width: 800px) {
+  .cuerpo { grid-template-columns: 1fr; }
+  .indice { position: static; }
+  .texto { padding: 22px 18px; }
+}

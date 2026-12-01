@@ -13,10 +13,12 @@ import { Perfilpage } from './Pages/perfilpage/perfilpage';
 import { SistGastos } from './SecondPages/sist-gastos/sist-gastos';
 import { Foro } from './Pages/foro/foro';
 import { ForoTema } from './Pages/foro-tema/foro-tema';
+import { Terminos } from './Pages/terminos/terminos';
 
 export const routes: Routes = [
   { path: '', component: Home },
   { path: 'sobrenosotros', component: AboutUs },
+  { path: 'terminos', component: Terminos },
   { path: 'login', component: LoginForm },
   { path: 'crearcuenta', component: CrearCuentaForm },
   { path: 'checklist', component: ChecklistForm, canActivate: [authGuard] },
