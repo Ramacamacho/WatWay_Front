@@ -13,7 +13,7 @@
       } @else {
         <a class="boton" routerLink="/crearcuenta">Crear cuenta gratis</a>
       }
-      <a class="boton boton--borde" (click)="irA('como-funciona')">Ver cómo funciona</a>
+      <a class="boton boton--borde" href="/#como-funciona" (click)="$event.preventDefault(); irA('como-funciona')">Ver cómo funciona</a>
     </div>
   </div>
 
