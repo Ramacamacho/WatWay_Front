@@ -25,6 +25,16 @@ export class MatchService {
     return this.http.get<UsuarioMatch[]>(`${this.apiUrl}/matches`);
   }
 
+  // Matches que se formaron con el like del otro y que todavía no vi
+  getNuevos() {
+    return this.http.get<UsuarioMatch[]>(`${this.apiUrl}/nuevos`);
+  }
+
+  // Marca como visto el aviso del match con ese usuario
+  marcarVisto(id: number) {
+    return this.http.post<void>(`${this.apiUrl}/nuevos/${id}/visto`, {});
+  }
+
   eliminarMatch(id: number) {
     return this.http.delete(`${this.apiUrl}/${id}`, { responseType: 'text' });
   }

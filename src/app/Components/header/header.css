@@ -42,6 +42,23 @@
 }
 .links a:hover { color: var(--gold); }
 
+/* Número de matches nuevos al lado de "Match" */
+.contador {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 4px;
+  border-radius: 9px;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: 2px;
+}
+
 /* Link de la página actual: dorado con una rayita abajo */
 .links a.activo { color: var(--gold); }
 .links a.activo::after {

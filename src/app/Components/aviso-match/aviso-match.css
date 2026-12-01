@@ -1,0 +1,51 @@
+.fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(20, 33, 61, 0.55);
+}
+
+.aviso {
+  width: 100%;
+  max-width: 420px;
+  padding: 28px 26px 22px;
+  text-align: center;
+}
+
+.aviso h2 { font-size: 2rem; margin: 6px 0 18px; }
+
+.pareja {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px dashed var(--beige);
+  margin-bottom: 14px;
+}
+.pareja strong { display: block; overflow-wrap: anywhere; }
+.pareja p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); overflow-wrap: anywhere; }
+
+.avatar {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--gold);
+  color: var(--navy);
+  font-family: var(--f-sans);
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.texto { font-size: 0.9rem; margin: 0 0 18px; }
+
+.botones { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+.quedan { font-size: 0.78rem; color: var(--muted); margin: 14px 0 0; }
