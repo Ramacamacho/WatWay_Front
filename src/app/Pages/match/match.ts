@@ -42,8 +42,14 @@ export class Match implements OnInit {
 
     this.matchService.getCandidato().subscribe({
       next: c => {
-        this.candidato.set(c);
         this.cargando.set(false);
+        // Si el back responde algo que no es un usuario (por ejemplo un texto), se trata como "sin candidatos"
+        if (c && typeof c === 'object' && 'id' in c && typeof c.nombre === 'string') {
+          this.candidato.set(c);
+        } else {
+          this.candidato.set(null);
+          this.sinCandidatos.set(true);
+        }
       },
       error: (err: HttpErrorResponse) => {
         this.candidato.set(null);
