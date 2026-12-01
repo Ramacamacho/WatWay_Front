@@ -7,7 +7,12 @@
         <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
         <a routerLink="/checklist" routerLinkActive="activo">Checklist</a>
         <a routerLink="/finanzas" routerLinkActive="activo">Finanzas</a>
-        <a routerLink="/match" routerLinkActive="activo">Match</a>
+        <a routerLink="/match" routerLinkActive="activo">
+          Match
+          @if (matchesNuevos() > 0) {
+            <span class="contador" [attr.aria-label]="matchesNuevos() + ' matches nuevos'">{{ matchesNuevos() > 9 ? '9+' : matchesNuevos() }}</span>
+          }
+        </a>
         <a routerLink="/foro" routerLinkActive="activo">Foro</a>
         @if (esAdmin()) {
           <a routerLink="/admin" routerLinkActive="activo">Admin</a>

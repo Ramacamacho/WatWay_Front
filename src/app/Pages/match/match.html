@@ -1,7 +1,12 @@
 <section class="match">
   <div class="tabs">
     <button [class.activo]="vista() === 'descubrir'" (click)="verDescubrir()">Descubrir</button>
-    <button [class.activo]="vista() === 'matches'" (click)="verMatches()">Mis matches</button>
+    <button [class.activo]="vista() === 'matches'" (click)="verMatches()">
+      Mis matches
+      @if (cantidadNuevos() > 0) {
+        <span class="contador">{{ cantidadNuevos() > 9 ? '9+' : cantidadNuevos() }}</span>
+      }
+    </button>
   </div>
 
   @if (error()) {
@@ -60,6 +65,9 @@
             <h2>{{ m.nombre }} {{ m.apellido }}</h2>
             <p class="subtitulo">{{ m.posicionLaboral }} · {{ m.ciudadDestino }}</p>
           </div>
+          @if (idsNuevos().includes(m.id)) {
+            <span class="chip chip--nuevo">Nuevo</span>
+          }
           <span class="chip">{{ m.sexo.toLowerCase() }}</span>
         </header>
 

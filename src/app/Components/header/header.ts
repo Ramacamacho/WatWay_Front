@@ -2,6 +2,7 @@ import { Component, HostListener, computed, effect, inject, signal } from '@angu
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Auth } from '../../Servicios/auth';
 import { PerfilService } from '../../Servicios/perfil-service';
+import { MatchAvisos } from '../../Servicios/match-avisos';
 
 @Component({
   selector: 'app-header',
@@ -13,6 +14,8 @@ export class Header {
   private auth = inject(Auth);
   private perfilService = inject(PerfilService);
   private router = inject(Router);
+  // Cantidad de matches nuevos, para el número al lado de "Match"
+  matchesNuevos = inject(MatchAvisos).cantidad;
 
   // Nombre del usuario logueado, para las iniciales del círculo
   private nombreCompleto = signal('');

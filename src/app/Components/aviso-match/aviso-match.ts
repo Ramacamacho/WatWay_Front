@@ -1,77 +1,72 @@
-import { Component, computed, effect, HostListener, inject, OnDestroy, signal } from '@angular/core';
+import { Component, computed, effect, HostListener, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Auth } from '../../Servicios/auth';
-import { MatchService } from '../../Servicios/match-service';
-import { UsuarioMatch } from '../../Models/usuario-match';
+import { MatchAvisos } from '../../Servicios/match-avisos';
 
-// Aviso "¡Tenés un match!" para el usuario que dio like PRIMERO.
-// El que da el último like ya lo ve en la pantalla de Match; el otro se entera acá,
-// en cualquier pantalla de la app: se consulta al back al iniciar sesión y cada 20 segundos.
+// Ventana "¡Tenés un match!" para el usuario que dio like PRIMERO.
+// Cada match nuevo se muestra una sola vez en este navegador. "Después" solo cierra la ventana:
+// el número en "Match" del header queda hasta que el usuario entra a "Mis matches".
 @Component({
   selector: 'app-aviso-match',
   imports: [],
   templateUrl: './aviso-match.html',
   styleUrl: './aviso-match.css',
 })
-export class AvisoMatch implements OnDestroy {
+export class AvisoMatch {
   private auth = inject(Auth);
-  private matchService = inject(MatchService);
+  private avisos = inject(MatchAvisos);
   private router = inject(Router);
 
-  // Matches nuevos que faltan mostrar (se muestran de a uno)
-  private pendientes = signal<UsuarioMatch[]>([]);
+  // Ids ya mostrados en esta cuenta (se recuerdan en localStorage)
+  private mostrados = signal<number[]>([]);
+
+  private pendientes = computed(() =>
+    this.avisos.nuevos().filter((m) => !this.mostrados().includes(m.id))
+  );
   actual = computed(() => this.pendientes()[0] ?? null);
   quedan = computed(() => this.pendientes().length - 1);
 
-  // Ids ya mostrados en esta sesión: si el back tarda en marcarlos, no se repiten
-  private yaMostrados = new Set<number>();
-  private intervalo?: ReturnType<typeof setInterval>;
-
   constructor() {
+    // Al cambiar de cuenta se cargan los ya mostrados de esa cuenta
     effect(() => {
-      clearInterval(this.intervalo);
-      if (this.auth.estaLogueado()) {
-        this.cargar();
-        this.intervalo = setInterval(() => this.cargar(), 20000);
-      } else {
-        this.pendientes.set([]);
-        this.yaMostrados.clear();
-      }
+      this.auth.estaLogueado();
+      this.mostrados.set(this.leerMostrados());
     });
-  }
-
-  ngOnDestroy() {
-    clearInterval(this.intervalo);
   }
 
   irAlChat() {
     const m = this.actual();
     if (!m) return;
-    this.cerrar();
+    this.recordar(m.id);
+    this.avisos.marcarVisto(m.id);
     this.router.navigate(['/chat', m.id]);
   }
 
   @HostListener('document:keydown.escape')
   cerrar() {
     const m = this.actual();
-    if (!m) return;
-    this.yaMostrados.add(m.id);
-    this.pendientes.update((lista) => lista.slice(1));
-    // Si falla, en esta sesión igual no se repite; el back lo vuelve a ofrecer la próxima vez
-    this.matchService.marcarVisto(m.id).subscribe({ error: () => {} });
+    if (m) this.recordar(m.id);
   }
 
-  private cargar() {
-    this.matchService.getNuevos().subscribe({
-      next: (lista) => {
-        const enCola = new Set(this.pendientes().map((m) => m.id));
-        const nuevos = (Array.isArray(lista) ? lista : []).filter(
-          (m) => !this.yaMostrados.has(m.id) && !enCola.has(m.id)
-        );
-        if (nuevos.length) this.pendientes.update((cola) => [...cola, ...nuevos]);
-      },
-      // Si falla no se muestra nada: se vuelve a intentar en el próximo ciclo
-      error: () => {},
-    });
+  private clave() {
+    return 'matchesMostrados:' + (this.auth.email() ?? '');
+  }
+
+  private recordar(id: number) {
+    this.mostrados.update((lista) => [...lista, id].slice(-200));
+    try {
+      localStorage.setItem(this.clave(), JSON.stringify(this.mostrados()));
+    } catch {
+      // Si el navegador no deja guardar, igual no se repite hasta recargar
+    }
+  }
+
+  private leerMostrados(): number[] {
+    try {
+      const datos = JSON.parse(localStorage.getItem(this.clave()) ?? '[]');
+      return Array.isArray(datos) ? datos : [];
+    } catch {
+      return [];
+    }
   }
 }

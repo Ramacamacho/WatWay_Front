@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { MatchService } from '../../Servicios/match-service';
+import { MatchAvisos } from '../../Servicios/match-avisos';
 import { BotonDenunciar } from '../../Components/boton-denunciar/boton-denunciar';
 import { ChatService } from '../../Servicios/chat-service';
 import { UsuarioMatch } from '../../Models/usuario-match';
@@ -14,6 +15,11 @@ import { UsuarioMatch } from '../../Models/usuario-match';
 })
 export class Match implements OnInit {
   private matchService = inject(MatchService);
+  private avisos = inject(MatchAvisos);
+  // Cantidad de matches nuevos (número en la pestaña "Mis matches")
+  cantidadNuevos = this.avisos.cantidad;
+  // Ids de los matches que eran nuevos al abrir "Mis matches" (llevan la etiqueta "Nuevo")
+  idsNuevos = signal<number[]>([]);
   private chatService = inject(ChatService);
 
   vista = signal<'descubrir' | 'matches'>('descubrir');
@@ -98,7 +104,13 @@ export class Match implements OnInit {
   verMatches() {
     this.vista.set('matches');
     this.matchService.getMatches().subscribe({
-      next: lista => this.matches.set(lista),
+      next: lista => {
+        this.matches.set(lista);
+        // Los nuevos se marcan con "Nuevo" y quedan vistos: el número del header vuelve a 0
+        const nuevos = this.avisos.nuevos().map(m => m.id);
+        this.idsNuevos.set(nuevos);
+        if (nuevos.length) this.avisos.marcarTodosVistos();
+      },
       error: () => this.error.set('No se pudieron cargar tus matches'),
     });
     this.cargarNoLeidos();
