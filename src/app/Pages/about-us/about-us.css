@@ -1,70 +1,53 @@
-/* Contenedor principal */
-.contenedor {
-    background-color: #f2e6d1;
-    min-height: 100vh;
-    padding: 40px 3.2%;
-    box-sizing: border-box;
-}
-
-/* Título principal */
-.contenedor h1 {
-    color: #142344;
-    font-size: 64px;
-    margin: 0 0 20px;
-    font-weight: bold;
-    font-family: sans-serif;
-}
-
-/* Contenedor del texto y las tarjetas */
 .about {
-    display: flex;
-    flex-direction: column;
-    gap: 35px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 48px 24px 72px;
 }
 
-/* Descripción */
-.data {
-    max-width: 800px;
+/* Encabezado: mismo formato que Términos */
+.cabecera { margin-bottom: 36px; }
+.titulo {
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  margin: 6px 0 16px;
+}
+.intro {
+  max-width: 680px;
+  font-family: var(--f-mono);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--navy-2);
 }
 
-.data p {
-    color: #142344;
-    font-size: 22px;
-    line-height: 1.65;
-    margin: 0;
-    font-family: monospace;
+/* Tres tarjetas */
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
 }
 
-/* Contenedor de las tres tarjetas */
-.camps {
-    display: flex;
-    gap: 24px;
-    width: 100%;
-}
-
-/* Cada tarjeta */
 .info {
-    flex: 1;
-    border: 2px solid #142344;
-    background-color: #faf5e9;
-    padding: 24px;
-    box-sizing: border-box;
+  padding: 24px 24px 26px;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.info:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 var(--gold);
 }
 
-/* Títulos de las tarjetas */
-.info h3 {
-    color: #142344;
-    font-size: 23px;
-    margin: 0 0 18px;
-    font-weight: bold;
-    font-family: sans-serif;
+.info h2 {
+  font-size: 1.35rem;
+  margin: 8px 0 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--beige);
 }
 
-/* Texto de las tarjetas */
 .info p {
-    color: #142344;
-    font-size: 18px;
-    line-height: 1.7;
-    margin: 0;
-    font-family: monospace;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--navy-2);
+}
+
+/* Celular: una tarjeta debajo de la otra */
+@media (max-width: 800px) {
+  .tarjetas { grid-template-columns: 1fr; }
 }
