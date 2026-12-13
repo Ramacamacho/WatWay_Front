@@ -297,7 +297,18 @@
 .registro a:hover {
     text-decoration: underline;
 }
+/* Link "¿Olvidaste tu contraseña?" debajo del campo de contraseña */
+.olvide {
+    align-self: flex-end;
+    color: #102e59;
+    font-size: 12px;
+    text-decoration: none;
+}
 
+.olvide:hover {
+    color: #1c457c;
+    text-decoration: underline;
+}
 /* Si el usuario pidió "reducir movimiento" en su sistema, se frenan las animaciones */
 @media (prefers-reduced-motion: reduce) {
     .cloud,

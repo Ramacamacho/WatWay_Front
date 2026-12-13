@@ -1,6 +1,12 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 
-const RUTAS_PUBLICAS = ['/auth/login', '/auth/register', '/auth/refresh'];
+const RUTAS_PUBLICAS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/olvide-password',
+  '/auth/restablecer-password',
+];
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = localStorage.getItem('accessToken');

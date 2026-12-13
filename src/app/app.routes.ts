@@ -14,13 +14,16 @@ import { SistGastos } from './SecondPages/sist-gastos/sist-gastos';
 import { Foro } from './Pages/foro/foro';
 import { ForoTema } from './Pages/foro-tema/foro-tema';
 import { Terminos } from './Pages/terminos/terminos';
-
+import { RecuperarPassword } from './Pages/recuperar-password/recuperar-password';
+import { RestablecerPassword } from './Pages/restablecer-password/restablecer-password';
 export const routes: Routes = [
   { path: '', component: Home },
   { path: 'sobrenosotros', component: AboutUs },
   { path: 'terminos', component: Terminos },
   { path: 'login', component: LoginForm },
   { path: 'crearcuenta', component: CrearCuentaForm },
+  { path: 'recuperar-password', component: RecuperarPassword },
+  { path: 'restablecer-password', component: RestablecerPassword },
   { path: 'checklist', component: ChecklistForm, canActivate: [authGuard] },
   { path: 'match', component: Match, canActivate: [authGuard] },
   { path: 'chat/:usuarioId', component: Chat, canActivate: [authGuard] },

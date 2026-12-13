@@ -36,7 +36,14 @@ export class Auth {
       .post<AuthResponse>(`${this.apiUrl}/login`, { email, password })
       .pipe(tap(res => this.guardarTokens(res)));
   }
+  // "Olvidé mi contraseña", paso 1: manda el link al email
+  olvidePassword(email: string) {
+    return this.http.post<{ mensaje: string }>(`${this.apiUrl}/olvide-password`, { email });
+  }
 
+  restablecerPassword(token: string, nueva: string) {
+    return this.http.post<{ mensaje: string }>(`${this.apiUrl}/restablecer-password`, { token, nueva });
+  }
   logout() {
     const accessToken = this.getAccessToken();
     const refreshToken = this.getRefreshToken();

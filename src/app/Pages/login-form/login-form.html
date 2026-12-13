@@ -39,6 +39,7 @@
                     @if(formulario.get('password')?.touched && formulario.get('password')?.invalid){
                         <p class="error">Ingresa una contraseña</p>
                     }
+                      <a class="olvide" routerLink="/recuperar-password">¿Olvidaste tu contraseña?</a>
                 </div>
 
                 @if (error()) {
